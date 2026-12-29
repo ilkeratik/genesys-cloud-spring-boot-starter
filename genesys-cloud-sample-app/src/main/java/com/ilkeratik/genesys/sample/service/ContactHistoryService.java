@@ -155,6 +155,8 @@ public class ContactHistoryService {
         Long talkTimeMs = null;
         Long acwTimeMs = null;
         Long waitTimeMs = null;
+        Long ivrTimeMs = null;
+        Long heldTimeMs = null;
 
         List<ParticipantDetail> participants = conv.participants() == null ? List.of() : conv.participants();
         for (ParticipantDetail p : participants) {
@@ -197,6 +199,8 @@ public class ContactHistoryService {
                         case "tTalk", "tTalkComplete" -> talkTimeMs = m.value();
                         case "tAcw" -> acwTimeMs = m.value();
                         case "tWait", "tAnswered" -> waitTimeMs = m.value();
+                        case "tIvr" -> ivrTimeMs = m.value();
+                        case "tHeld", "tHeldComplete" -> heldTimeMs = m.value();
                         default -> { }
                     }
                 }
@@ -225,7 +229,9 @@ public class ContactHistoryService {
                 handleTimeMs,
                 talkTimeMs,
                 acwTimeMs,
-                waitTimeMs
+                waitTimeMs,
+                ivrTimeMs,
+                heldTimeMs
         );
     }
 
@@ -305,6 +311,8 @@ public class ContactHistoryService {
             Long handleTimeMs,
             Long talkTimeMs,
             Long acwTimeMs,
-            Long waitTimeMs
+            Long waitTimeMs,
+            Long ivrTimeMs,
+            Long heldTimeMs
     ) {}
 }

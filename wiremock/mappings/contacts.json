@@ -6,12 +6,17 @@
         "method": "GET",
         "urlPath": "/api/v2/externalcontacts/contacts",
         "queryParameters": {
-          "q": { "matches": "(?i).*marcus.*" }
+          "q": {
+            "matches": "(?i).*marcus.*"
+          }
         }
       },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-search-marcus" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-search-marcus"
+        },
         "jsonBody": {
           "entities": [
             {
@@ -20,10 +25,23 @@
               "lastName": "Chen",
               "title": "VP Finance",
               "workEmail": "marcus.chen@nordicpay.io",
-              "workPhone": { "display": "+44 20 7946 0912", "e164": "+442079460912" },
-              "externalOrganization": { "id": "eo-02", "name": "NordicPay FinTech" },
+              "workPhone": {
+                "display": "+44 20 7946 0912",
+                "e164": "+442079460912"
+              },
+              "externalOrganization": {
+                "id": "eo-02",
+                "name": "NordicPay FinTech"
+              },
               "modifyDate": "2026-12-27T14:20:00Z",
-              "customFields": { "tier": "Gold", "region": "UK", "preferredChannel": "chat", "accountCode": "NP-4410" }
+              "customFields": {
+                "tier": "Gold",
+                "region": "UK",
+                "preferredChannel": "chat",
+                "accountCode": "NP-4410",
+                "verificationStatus": "Verified",
+                "verificationMethod": "Voice Biometrics"
+              }
             }
           ],
           "pageSize": 25,
@@ -39,12 +57,17 @@
         "method": "GET",
         "urlPath": "/api/v2/externalcontacts/contacts",
         "queryParameters": {
-          "q": { "matches": "(?i).*elena.*" }
+          "q": {
+            "matches": "(?i).*elena.*"
+          }
         }
       },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-search-elena" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-search-elena"
+        },
         "jsonBody": {
           "entities": [
             {
@@ -53,10 +76,23 @@
               "lastName": "Petrova",
               "title": "Operations Manager",
               "workEmail": "elena.petrova@vivaloja.eu",
-              "workPhone": { "display": "+31 20 794 0183", "e164": "+31207940183" },
-              "externalOrganization": { "id": "eo-03", "name": "VivaLoja Retail" },
+              "workPhone": {
+                "display": "+31 20 794 0183",
+                "e164": "+31207940183"
+              },
+              "externalOrganization": {
+                "id": "eo-03",
+                "name": "VivaLoja Retail"
+              },
               "modifyDate": "2026-12-26T09:15:00Z",
-              "customFields": { "tier": "Standard", "region": "NL", "preferredChannel": "email", "accountCode": "VL-2089" }
+              "customFields": {
+                "tier": "Standard",
+                "region": "NL",
+                "preferredChannel": "email",
+                "accountCode": "VL-2089",
+                "verificationStatus": "Unverified",
+                "verificationMethod": "Pending"
+              }
             }
           ],
           "pageSize": 25,
@@ -74,7 +110,13 @@
       },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-list", "inin-ratelimit-count": "21", "inin-ratelimit-allowed": "1000", "inin-ratelimit-reset": "39" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-list",
+          "inin-ratelimit-count": "21",
+          "inin-ratelimit-allowed": "1000",
+          "inin-ratelimit-reset": "39"
+        },
         "jsonBody": {
           "entities": [
             {
@@ -83,11 +125,27 @@
               "lastName": "Mendes",
               "title": "Head of Operations",
               "workEmail": "sofia.mendes@acme-enterprise.eu",
-              "workPhone": { "display": "+351 21 049 8821", "e164": "+351210498821" },
-              "cellPhone": { "display": "+351 91 340 7710", "e164": "+351913407710" },
-              "externalOrganization": { "id": "eo-01", "name": "Acme Enterprise EU" },
+              "workPhone": {
+                "display": "+351 21 049 8821",
+                "e164": "+351210498821"
+              },
+              "cellPhone": {
+                "display": "+351 91 340 7710",
+                "e164": "+351913407710"
+              },
+              "externalOrganization": {
+                "id": "eo-01",
+                "name": "Acme Enterprise EU"
+              },
               "modifyDate": "2026-12-29T09:42:00Z",
-              "customFields": { "tier": "Platinum", "region": "PT", "preferredChannel": "voice", "accountCode": "AC-8821" }
+              "customFields": {
+                "tier": "Platinum",
+                "region": "PT",
+                "preferredChannel": "voice",
+                "accountCode": "AC-8821",
+                "verificationStatus": "Verified",
+                "verificationMethod": "MFA / App Token"
+              }
             },
             {
               "id": "c-9002",
@@ -95,10 +153,23 @@
               "lastName": "Chen",
               "title": "VP Finance",
               "workEmail": "marcus.chen@nordicpay.io",
-              "workPhone": { "display": "+44 20 7946 0912", "e164": "+442079460912" },
-              "externalOrganization": { "id": "eo-02", "name": "NordicPay FinTech" },
+              "workPhone": {
+                "display": "+44 20 7946 0912",
+                "e164": "+442079460912"
+              },
+              "externalOrganization": {
+                "id": "eo-02",
+                "name": "NordicPay FinTech"
+              },
               "modifyDate": "2026-12-27T14:20:00Z",
-              "customFields": { "tier": "Gold", "region": "UK", "preferredChannel": "chat", "accountCode": "NP-4410" }
+              "customFields": {
+                "tier": "Gold",
+                "region": "UK",
+                "preferredChannel": "chat",
+                "accountCode": "NP-4410",
+                "verificationStatus": "Verified",
+                "verificationMethod": "Voice Biometrics"
+              }
             },
             {
               "id": "c-9003",
@@ -106,10 +177,23 @@
               "lastName": "Petrova",
               "title": "Operations Manager",
               "workEmail": "elena.petrova@vivaloja.eu",
-              "workPhone": { "display": "+31 20 794 0183", "e164": "+31207940183" },
-              "externalOrganization": { "id": "eo-03", "name": "VivaLoja Retail" },
+              "workPhone": {
+                "display": "+31 20 794 0183",
+                "e164": "+31207940183"
+              },
+              "externalOrganization": {
+                "id": "eo-03",
+                "name": "VivaLoja Retail"
+              },
               "modifyDate": "2026-12-26T09:15:00Z",
-              "customFields": { "tier": "Standard", "region": "NL", "preferredChannel": "email", "accountCode": "VL-2089" }
+              "customFields": {
+                "tier": "Standard",
+                "region": "NL",
+                "preferredChannel": "email",
+                "accountCode": "VL-2089",
+                "verificationStatus": "Unverified",
+                "verificationMethod": "Pending"
+              }
             },
             {
               "id": "c-9004",
@@ -117,10 +201,23 @@
               "lastName": "Alvarez",
               "title": "IT Director",
               "workEmail": "david.alvarez@mediberia.es",
-              "workPhone": { "display": "+34 91 555 0194", "e164": "+34915550194" },
-              "externalOrganization": { "id": "eo-04", "name": "MedIberia Health" },
+              "workPhone": {
+                "display": "+34 91 555 0194",
+                "e164": "+34915550194"
+              },
+              "externalOrganization": {
+                "id": "eo-04",
+                "name": "MedIberia Health"
+              },
               "modifyDate": "2026-12-23T16:10:00Z",
-              "customFields": { "tier": "Gold", "region": "ES", "preferredChannel": "message", "accountCode": "MI-3102" }
+              "customFields": {
+                "tier": "Gold",
+                "region": "ES",
+                "preferredChannel": "message",
+                "accountCode": "MI-3102",
+                "verificationStatus": "Partial",
+                "verificationMethod": "SMS OTP"
+              }
             }
           ],
           "pageSize": 25,
@@ -131,87 +228,175 @@
       }
     },
     {
-      "request": { "method": "GET", "urlPath": "/api/v2/externalcontacts/contacts/c-9001" },
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/externalcontacts/contacts/c-9001"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-9001" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-9001"
+        },
         "jsonBody": {
           "id": "c-9001",
           "firstName": "Sofia",
           "lastName": "Mendes",
           "title": "Head of Operations",
           "workEmail": "sofia.mendes@acme-enterprise.eu",
-          "workPhone": { "display": "+351 21 049 8821", "e164": "+351210498821" },
-          "cellPhone": { "display": "+351 91 340 7710", "e164": "+351913407710" },
-          "externalOrganization": { "id": "eo-01", "name": "Acme Enterprise EU" },
+          "workPhone": {
+            "display": "+351 21 049 8821",
+            "e164": "+351210498821"
+          },
+          "cellPhone": {
+            "display": "+351 91 340 7710",
+            "e164": "+351913407710"
+          },
+          "externalOrganization": {
+            "id": "eo-01",
+            "name": "Acme Enterprise EU"
+          },
           "createDate": "2024-03-11T10:00:00Z",
           "modifyDate": "2026-12-29T09:42:00Z",
-          "customFields": { "tier": "Platinum", "region": "PT", "preferredChannel": "voice", "accountCode": "AC-8821", "slaTargetSec": 30 }
+          "customFields": {
+            "tier": "Platinum",
+            "region": "PT",
+            "preferredChannel": "voice",
+            "accountCode": "AC-8821",
+            "slaTargetSec": 30,
+            "verificationStatus": "Verified",
+            "verificationMethod": "MFA / App Token"
+          }
         }
       }
     },
     {
-      "request": { "method": "GET", "urlPath": "/api/v2/externalcontacts/contacts/c-9002" },
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/externalcontacts/contacts/c-9002"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-9002" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-9002"
+        },
         "jsonBody": {
           "id": "c-9002",
           "firstName": "Marcus",
           "lastName": "Chen",
           "title": "VP Finance",
           "workEmail": "marcus.chen@nordicpay.io",
-          "workPhone": { "display": "+44 20 7946 0912", "e164": "+442079460912" },
-          "externalOrganization": { "id": "eo-02", "name": "NordicPay FinTech" },
+          "workPhone": {
+            "display": "+44 20 7946 0912",
+            "e164": "+442079460912"
+          },
+          "externalOrganization": {
+            "id": "eo-02",
+            "name": "NordicPay FinTech"
+          },
           "createDate": "2025-01-19T11:30:00Z",
           "modifyDate": "2026-12-27T14:20:00Z",
-          "customFields": { "tier": "Gold", "region": "UK", "preferredChannel": "chat", "accountCode": "NP-4410", "slaTargetSec": 60 }
+          "customFields": {
+            "tier": "Gold",
+            "region": "UK",
+            "preferredChannel": "chat",
+            "accountCode": "NP-4410",
+            "slaTargetSec": 60,
+            "verificationStatus": "Verified",
+            "verificationMethod": "Voice Biometrics"
+          }
         }
       }
     },
     {
-      "request": { "method": "GET", "urlPath": "/api/v2/externalcontacts/contacts/c-9003" },
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/externalcontacts/contacts/c-9003"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-9003" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-9003"
+        },
         "jsonBody": {
           "id": "c-9003",
           "firstName": "Elena",
           "lastName": "Petrova",
           "title": "Operations Manager",
           "workEmail": "elena.petrova@vivaloja.eu",
-          "workPhone": { "display": "+31 20 794 0183", "e164": "+31207940183" },
-          "externalOrganization": { "id": "eo-03", "name": "VivaLoja Retail" },
+          "workPhone": {
+            "display": "+31 20 794 0183",
+            "e164": "+31207940183"
+          },
+          "externalOrganization": {
+            "id": "eo-03",
+            "name": "VivaLoja Retail"
+          },
           "createDate": "2024-09-04T08:15:00Z",
           "modifyDate": "2026-12-26T09:15:00Z",
-          "customFields": { "tier": "Standard", "region": "NL", "preferredChannel": "email", "accountCode": "VL-2089", "slaTargetSec": 120 }
+          "customFields": {
+            "tier": "Standard",
+            "region": "NL",
+            "preferredChannel": "email",
+            "accountCode": "VL-2089",
+            "slaTargetSec": 120,
+            "verificationStatus": "Unverified",
+            "verificationMethod": "Pending"
+          }
         }
       }
     },
     {
-      "request": { "method": "GET", "urlPath": "/api/v2/externalcontacts/contacts/c-9004" },
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/externalcontacts/contacts/c-9004"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ec-9004" },
+        "headers": {
+          "Content-Type": "application/json",
+          "ININ-Correlation-Id": "wm-ec-9004"
+        },
         "jsonBody": {
           "id": "c-9004",
           "firstName": "David",
           "lastName": "Alvarez",
           "title": "IT Director",
           "workEmail": "david.alvarez@mediberia.es",
-          "workPhone": { "display": "+34 91 555 0194", "e164": "+34915550194" },
-          "externalOrganization": { "id": "eo-04", "name": "MedIberia Health" },
+          "workPhone": {
+            "display": "+34 91 555 0194",
+            "e164": "+34915550194"
+          },
+          "externalOrganization": {
+            "id": "eo-04",
+            "name": "MedIberia Health"
+          },
           "createDate": "2023-11-22T14:40:00Z",
           "modifyDate": "2026-12-23T16:10:00Z",
-          "customFields": { "tier": "Gold", "region": "ES", "preferredChannel": "message", "accountCode": "MI-3102", "slaTargetSec": 60 }
+          "customFields": {
+            "tier": "Gold",
+            "region": "ES",
+            "preferredChannel": "message",
+            "accountCode": "MI-3102",
+            "slaTargetSec": 60,
+            "verificationStatus": "Partial",
+            "verificationMethod": "SMS OTP"
+          }
         }
       }
     },
     {
-      "request": { "method": "GET", "urlPath": "/api/v2/externalcontacts/contacts/c-9001/notes" },
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/externalcontacts/contacts/c-9001/notes"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json" },
+        "headers": {
+          "Content-Type": "application/json"
+        },
         "jsonBody": {
           "entities": [
             {
@@ -221,16 +406,22 @@
               "noteText": "Approved annual SEPA limit upgrade; prefers direct callback before 16:00 WET.",
               "createDate": "2026-12-28T11:22:00Z",
               "modifyDate": "2026-12-28T11:22:00Z",
-              "createdBy": { "id": "u-1001", "name": "Sofia Martins" }
+              "createdBy": {
+                "id": "u-1001",
+                "name": "Sofia Martins"
+              }
             },
             {
               "id": "n-2",
               "entityId": "c-9001",
               "entityType": "contact",
-              "noteText": "Multi-region SSO migration completed smoothly — keep VIP routing flag enabled.",
+              "noteText": "Multi-region SSO migration completed smoothly \u2014 keep VIP routing flag enabled.",
               "createDate": "2026-12-12T16:05:00Z",
               "modifyDate": "2026-12-12T16:05:00Z",
-              "createdBy": { "id": "u-1002", "name": "Ilker Atik" }
+              "createdBy": {
+                "id": "u-1002",
+                "name": "Ilker Atik"
+              }
             }
           ],
           "pageSize": 25,
@@ -242,10 +433,15 @@
     },
     {
       "priority": 5,
-      "request": { "method": "GET", "urlPathPattern": "/api/v2/externalcontacts/contacts/[^/]+/notes" },
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/v2/externalcontacts/contacts/[^/]+/notes"
+      },
       "response": {
         "status": 200,
-        "headers": { "Content-Type": "application/json" },
+        "headers": {
+          "Content-Type": "application/json"
+        },
         "jsonBody": {
           "entities": [
             {
@@ -254,7 +450,10 @@
               "noteText": "Verified account owner; follow standard EU billing escalation playbook.",
               "createDate": "2026-12-20T09:30:00Z",
               "modifyDate": "2026-12-20T09:30:00Z",
-              "createdBy": { "id": "u-1003", "name": "Lucas Ferreira" }
+              "createdBy": {
+                "id": "u-1003",
+                "name": "Lucas Ferreira"
+              }
             }
           ],
           "pageSize": 25,
