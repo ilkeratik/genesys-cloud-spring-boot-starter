@@ -1,13 +1,13 @@
-package com.ilkeratik.genesys.cache;
+package com.ilkeratik.genesys.sample.infrastructure.cache;
 
 import java.util.List;
 
 /**
- * Shared constants for the starter's isolated Caffeine cache manager and cache regions.
+ * Cache regions owned by the sample application's bounded context (not by the starter).
  */
-public final class GenesysCacheNames {
+public final class AppCacheNames {
 
-    public static final String CACHE_MANAGER = "genesysCacheManager";
+    public static final String CACHE_MANAGER = "appGenesysCacheManager";
 
     public static final String ORGANIZATION = "genesys-organization";
     public static final String DIVISIONS = "genesys-divisions";
@@ -18,7 +18,6 @@ public final class GenesysCacheNames {
     public static final String USER_PRESENCE = "genesys-user-presence";
     public static final String LIVE_METRICS = "genesys-live-metrics";
     public static final String DATATABLES = "genesys-datatables";
-    public static final String CONTACTS = "genesys-contacts";
 
     public static final List<String> ALL = List.of(
             ORGANIZATION,
@@ -29,10 +28,8 @@ public final class GenesysCacheNames {
             USERS,
             USER_PRESENCE,
             LIVE_METRICS,
-            DATATABLES,
-            CONTACTS
+            DATATABLES
     );
 
-    private GenesysCacheNames() {
-    }
+    private AppCacheNames() {}
 }

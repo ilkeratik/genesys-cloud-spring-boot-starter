@@ -1,6 +1,6 @@
 package com.ilkeratik.genesys.auth;
 
-import com.ilkeratik.genesys.logging.CorrelationAndAuditFilter;
+import com.ilkeratik.genesys.logging.GenesysCorrelation;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import org.slf4j.MDC;
@@ -21,9 +21,9 @@ public class GenesysAuthRequestInterceptor implements RequestInterceptor {
         template.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         template.header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
 
-        String correlationId = MDC.get(CorrelationAndAuditFilter.CORRELATION_ID_MDC_KEY);
+        String correlationId = MDC.get(GenesysCorrelation.MDC_KEY);
         if (correlationId != null && !correlationId.isBlank()) {
-            template.header(CorrelationAndAuditFilter.CORRELATION_ID_HEADER, correlationId);
+            template.header(GenesysCorrelation.HEADER, correlationId);
         }
     }
 }

@@ -1,6 +1,6 @@
-package com.ilkeratik.genesys.cache;
+package com.ilkeratik.genesys.sample.infrastructure.cache;
 
-public record GenesysCacheStats(
+public record CacheStatsSnapshot(
         String name,
         long estimatedSize,
         long hitCount,

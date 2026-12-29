@@ -1,6 +1,15 @@
-package com.ilkeratik.genesys.error;
+package com.ilkeratik.genesys.sample.infrastructure.web;
 
-import com.ilkeratik.genesys.logging.CorrelationAndAuditFilter;
+import com.ilkeratik.genesys.error.GenesysApiException;
+import com.ilkeratik.genesys.error.GenesysBadRequestException;
+import com.ilkeratik.genesys.error.GenesysForbiddenException;
+import com.ilkeratik.genesys.error.GenesysNotFoundException;
+import com.ilkeratik.genesys.error.GenesysRateLimitException;
+import com.ilkeratik.genesys.error.GenesysServerException;
+import com.ilkeratik.genesys.error.GenesysUnauthorizedException;
+import com.ilkeratik.genesys.error.GenesysUnexpectedStatusException;
+import com.ilkeratik.genesys.logging.GenesysCorrelation;
+import com.ilkeratik.genesys.sample.domain.model.CustomerNotFoundException;
 import io.github.resilience4j.bulkhead.BulkheadFullException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
@@ -22,15 +31,28 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Translates sealed {@link GenesysApiException} subclasses and Resilience4j exceptions
- * into RFC 9457 {@link ProblemDetail} responses. Uses exhaustive pattern matching over
- * the sealed exception hierarchy.
+ * Web-layer RFC 9457 {@link ProblemDetail} translator owned by the sample app.
+ * Handles domain {@link CustomerNotFoundException}, sealed {@link GenesysApiException},
+ * Resilience4j failures, and request validation errors.
  */
 @RestControllerAdvice
 public class GenesysProblemDetailAdvice {
 
     private static final Logger log = LoggerFactory.getLogger(GenesysProblemDetailAdvice.class);
     private static final String PROBLEM_TYPE_PREFIX = "https://ilkeratik.com/problems/genesys/";
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleCustomerNotFound(CustomerNotFoundException ex) {
+        ProblemDetail detail = createBaseProblem(
+                HttpStatus.NOT_FOUND,
+                "customer-not-found",
+                "Customer Not Found",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(detail);
+    }
 
     @ExceptionHandler(GenesysApiException.class)
     public ResponseEntity<ProblemDetail> handleGenesysException(GenesysApiException ex) {
@@ -199,7 +221,7 @@ public class GenesysProblemDetailAdvice {
         problem.setType(URI.create(PROBLEM_TYPE_PREFIX + typeSlug));
         problem.setTitle(title);
         problem.setProperty("timestamp", Instant.now().toString());
-        String correlationId = MDC.get(CorrelationAndAuditFilter.CORRELATION_ID_MDC_KEY);
+        String correlationId = MDC.get(GenesysCorrelation.MDC_KEY);
         if (correlationId != null) {
             problem.setProperty("correlationId", correlationId);
         }

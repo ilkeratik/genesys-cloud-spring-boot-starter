@@ -1,5 +1,6 @@
-package com.ilkeratik.genesys.logging;
+package com.ilkeratik.genesys.sample.infrastructure.web;
 
+import com.ilkeratik.genesys.logging.GenesysCorrelation;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,16 +12,15 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Registered conditionally via {@code GenesysWebAutoConfiguration} (not component-scanned).
+ * Inbound HTTP filter owned by the web application (not the non-web starter library).
  */
+@Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationAndAuditFilter extends OncePerRequestFilter {
-
-    public static final String CORRELATION_ID_HEADER = "X-Correlation-Id";
-    public static final String CORRELATION_ID_MDC_KEY = "correlationId";
 
     private static final Logger log = LoggerFactory.getLogger(CorrelationAndAuditFilter.class);
 
@@ -31,11 +31,11 @@ public class CorrelationAndAuditFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
         long startNanos = System.nanoTime();
-        String incoming = request.getHeader(CORRELATION_ID_HEADER);
+        String incoming = request.getHeader(GenesysCorrelation.HEADER);
         String correlationId = (incoming != null && !incoming.isBlank()) ? incoming.trim() : UUID.randomUUID().toString();
 
-        MDC.put(CORRELATION_ID_MDC_KEY, correlationId);
-        response.setHeader(CORRELATION_ID_HEADER, correlationId);
+        MDC.put(GenesysCorrelation.MDC_KEY, correlationId);
+        response.setHeader(GenesysCorrelation.HEADER, correlationId);
 
         try {
             filterChain.doFilter(request, response);
@@ -45,7 +45,7 @@ public class CorrelationAndAuditFilter extends OncePerRequestFilter {
                 log.info("HTTP {} {} -> status={} elapsedMs={}",
                         request.getMethod(), request.getRequestURI(), response.getStatus(), elapsedMs);
             }
-            MDC.remove(CORRELATION_ID_MDC_KEY);
+            MDC.remove(GenesysCorrelation.MDC_KEY);
         }
     }
 }

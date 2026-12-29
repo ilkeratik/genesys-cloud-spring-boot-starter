@@ -40,7 +40,7 @@ class GenesysResilientExecutorTest {
         GenesysProperties props = new GenesysProperties(
                 true, "mypurecloud.ie", null, null,
                 new GenesysProperties.OAuth("id", "sec", Duration.ofMinutes(5)),
-                null, null, null, null, null, null, null, null
+                null, null, null, null, null, null
         );
         GenesysRateLimitTracker tracker = new GenesysRateLimitTracker(props, Clock.systemUTC(), null);
         GenesysTokenService tokenService = mock(GenesysTokenService.class);

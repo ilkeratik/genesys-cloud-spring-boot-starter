@@ -1,5 +1,3 @@
 com.ilkeratik.genesys.autoconfigure.GenesysCloudAutoConfiguration
 com.ilkeratik.genesys.autoconfigure.GenesysResilienceAutoConfiguration
-com.ilkeratik.genesys.autoconfigure.GenesysCacheAutoConfiguration
 com.ilkeratik.genesys.autoconfigure.GenesysActuatorAutoConfiguration
-com.ilkeratik.genesys.autoconfigure.GenesysWebAutoConfiguration

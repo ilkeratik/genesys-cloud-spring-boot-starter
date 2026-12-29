@@ -37,7 +37,7 @@ class GenesysTokenServiceTest {
         GenesysProperties properties = new GenesysProperties(
                 true, "mypurecloud.ie", null, null,
                 new GenesysProperties.OAuth("client", "secret", Duration.ofMinutes(5)),
-                null, null, null, null, null, null, null, null
+                null, null, null, null, null, null
         );
         SimpleMeterRegistry meters = new SimpleMeterRegistry();
         GenesysTokenService service = new GenesysTokenService(
@@ -69,7 +69,7 @@ class GenesysTokenServiceTest {
         GenesysProperties properties = new GenesysProperties(
                 true, "mypurecloud.ie", null, null,
                 new GenesysProperties.OAuth("client", "secret", Duration.ofMinutes(5)),
-                null, null, null, null, null, null, null, null
+                null, null, null, null, null, null
         );
         GenesysTokenService service = new GenesysTokenService(
                 authClient, properties, new InMemoryGenesysTokenStore(), clock, null);
@@ -106,7 +106,7 @@ class GenesysTokenServiceTest {
         GenesysProperties properties = new GenesysProperties(
                 true, "mypurecloud.ie", null, null,
                 new GenesysProperties.OAuth("client", "secret", Duration.ofMinutes(5)),
-                null, null, null, null, null, null, null, null
+                null, null, null, null, null, null
         );
         SimpleMeterRegistry meters = new SimpleMeterRegistry();
         GenesysTokenService service = new GenesysTokenService(

@@ -1,4 +1,4 @@
-package com.ilkeratik.genesys.sample.crm;
+package com.ilkeratik.genesys.sample.domain.model;
 
 public record CrmNote(
         String id,

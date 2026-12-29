@@ -1,4 +1,4 @@
-package com.ilkeratik.genesys.cache;
+package com.ilkeratik.genesys.sample.infrastructure.cache;
 
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import java.util.ArrayList;
@@ -10,15 +10,15 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.caffeine.CaffeineCache;
 
 /**
- * Operational helper for inspecting and selectively evicting the starter's isolated caches.
+ * Operational helper for inspecting and selectively evicting the application's Caffeine cache regions.
  */
-public class GenesysCacheAdminService {
+public class CacheAdminService {
 
-    private static final Logger log = LoggerFactory.getLogger(GenesysCacheAdminService.class);
+    private static final Logger log = LoggerFactory.getLogger(CacheAdminService.class);
 
     private final CacheManager cacheManager;
 
-    public GenesysCacheAdminService(CacheManager cacheManager) {
+    public CacheAdminService(CacheManager cacheManager) {
         this.cacheManager = cacheManager;
     }
 
@@ -29,7 +29,7 @@ public class GenesysCacheAdminService {
                 cache.clear();
             }
         }
-        log.info("Evicted all Genesys Cloud caches ({})", cacheManager.getCacheNames());
+        log.info("Evicted all application Genesys caches ({})", cacheManager.getCacheNames());
     }
 
     public boolean evictCache(String cacheName) {
@@ -38,28 +38,18 @@ public class GenesysCacheAdminService {
             return false;
         }
         cache.clear();
-        log.info("Evicted Genesys Cloud cache '{}'", cacheName);
+        log.info("Evicted application Genesys cache '{}'", cacheName);
         return true;
     }
 
-    public boolean evictKey(String cacheName, Object key) {
-        Cache cache = cacheManager.getCache(cacheName);
-        if (cache == null) {
-            return false;
-        }
-        cache.evict(key);
-        log.debug("Evicted key '{}' from Genesys Cloud cache '{}'", key, cacheName);
-        return true;
-    }
-
-    public List<GenesysCacheStats> snapshotStats() {
-        List<GenesysCacheStats> results = new ArrayList<>();
+    public List<CacheStatsSnapshot> snapshotStats() {
+        List<CacheStatsSnapshot> results = new ArrayList<>();
         for (String name : cacheManager.getCacheNames()) {
             Cache cache = cacheManager.getCache(name);
             if (cache instanceof CaffeineCache caffeineCache) {
                 com.github.benmanes.caffeine.cache.Cache<Object, Object> nativeCache = caffeineCache.getNativeCache();
                 CacheStats stats = nativeCache.stats();
-                results.add(new GenesysCacheStats(
+                results.add(new CacheStatsSnapshot(
                         name,
                         nativeCache.estimatedSize(),
                         stats.hitCount(),

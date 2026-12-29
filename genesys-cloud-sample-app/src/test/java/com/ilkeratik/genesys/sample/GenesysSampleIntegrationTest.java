@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import com.ilkeratik.genesys.auth.GenesysTokenService;
-import com.ilkeratik.genesys.cache.GenesysCacheAdminService;
-import com.ilkeratik.genesys.logging.CorrelationAndAuditFilter;
+import com.ilkeratik.genesys.logging.GenesysCorrelation;
+import com.ilkeratik.genesys.sample.infrastructure.cache.CacheAdminService;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
 import com.ilkeratik.genesys.model.QueueObservationQueryRequest;
@@ -85,7 +85,7 @@ class GenesysSampleIntegrationTest {
     private GenesysTokenService tokenService;
 
     @Autowired
-    private GenesysCacheAdminService cacheAdminService;
+    private CacheAdminService cacheAdminService;
 
     @Autowired
     private GenesysRateLimitTracker rateLimitTracker;
@@ -159,17 +159,17 @@ class GenesysSampleIntegrationTest {
                                 """)));
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set(CorrelationAndAuditFilter.CORRELATION_ID_HEADER, "req-corr-999");
+        headers.set(GenesysCorrelation.HEADER, "req-corr-999");
 
         ResponseEntity<String> usersResp = restTemplate.exchange(
                 "/api/v1/genesys/users", HttpMethod.GET, new HttpEntity<>(headers), String.class);
         assertThat(usersResp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(usersResp.getHeaders().getFirst(CorrelationAndAuditFilter.CORRELATION_ID_HEADER))
+        assertThat(usersResp.getHeaders().getFirst(GenesysCorrelation.HEADER))
                 .isEqualTo("req-corr-999");
         assertThat(usersResp.getBody()).contains("Ada Lovelace");
 
         wireMock.verify(getRequestedFor(urlPathEqualTo("/api/v2/users"))
-                .withHeader(CorrelationAndAuditFilter.CORRELATION_ID_HEADER, equalTo("req-corr-999")));
+                .withHeader(GenesysCorrelation.HEADER, equalTo("req-corr-999")));
 
         assertThat(meterRegistry.get("genesys.ratelimit.count").gauge().value()).isEqualTo(42.0);
         assertThat(meterRegistry.get("genesys.ratelimit.remaining").gauge().value()).isEqualTo(958.0);

@@ -18,26 +18,22 @@ public record GenesysProperties(
         String apiBaseUrl,
         String authBaseUrl,
         @Valid @NotNull OAuth oauth,
-        @Valid @NotNull Cache cache,
         @Valid @NotNull Logging logging,
         @Valid @NotNull RateLimit rateLimit,
         @Valid @NotNull Resilience resilience,
         @Valid @NotNull Pagination pagination,
         @Valid @NotNull Feign feign,
-        @Valid @NotNull Web web,
         @Valid @NotNull Health health
 ) {
 
     public GenesysProperties {
         enabled = enabled == null ? Boolean.TRUE : enabled;
         region = (region == null || region.isBlank()) ? GenesysRegion.EU_WEST_1.domain() : region.trim();
-        cache = cache == null ? Cache.defaults() : cache;
         logging = logging == null ? Logging.defaults() : logging;
         rateLimit = rateLimit == null ? RateLimit.defaults() : rateLimit;
         resilience = resilience == null ? Resilience.defaults() : resilience;
         pagination = pagination == null ? Pagination.defaults() : pagination;
         feign = feign == null ? Feign.defaults() : feign;
-        web = web == null ? Web.defaults() : web;
         health = health == null ? Health.defaults() : health;
     }
 
@@ -64,67 +60,6 @@ public record GenesysProperties(
     ) {
         public OAuth {
             refreshBuffer = refreshBuffer == null ? Duration.ofMinutes(5) : refreshBuffer;
-        }
-    }
-
-    public record Cache(
-            @NotNull Duration organizationTtl,
-            @Min(1) int organizationMaxSize,
-            @NotNull Duration divisionsTtl,
-            @Min(1) int divisionsMaxSize,
-            @NotNull Duration routingMetadataTtl,
-            @Min(1) int routingMetadataMaxSize,
-            @NotNull Duration queuesTtl,
-            @Min(1) int queuesMaxSize,
-            @NotNull Duration queueMembersTtl,
-            @Min(1) int queueMembersMaxSize,
-            @NotNull Duration usersTtl,
-            @Min(1) int usersMaxSize,
-            @NotNull Duration presenceTtl,
-            @Min(1) int presenceMaxSize,
-            @NotNull Duration liveMetricsTtl,
-            @Min(1) int liveMetricsMaxSize,
-            @NotNull Duration datatablesTtl,
-            @Min(1) int datatablesMaxSize,
-            @NotNull Duration contactsTtl,
-            @Min(1) int contactsMaxSize
-    ) {
-        public Cache {
-            organizationTtl = organizationTtl == null ? Duration.ofMinutes(30) : organizationTtl;
-            organizationMaxSize = organizationMaxSize <= 0 ? 10 : organizationMaxSize;
-            divisionsTtl = divisionsTtl == null ? Duration.ofMinutes(15) : divisionsTtl;
-            divisionsMaxSize = divisionsMaxSize <= 0 ? 200 : divisionsMaxSize;
-            routingMetadataTtl = routingMetadataTtl == null ? Duration.ofMinutes(10) : routingMetadataTtl;
-            routingMetadataMaxSize = routingMetadataMaxSize <= 0 ? 1000 : routingMetadataMaxSize;
-            queuesTtl = queuesTtl == null ? Duration.ofMinutes(5) : queuesTtl;
-            queuesMaxSize = queuesMaxSize <= 0 ? 1000 : queuesMaxSize;
-            queueMembersTtl = queueMembersTtl == null ? Duration.ofMinutes(1) : queueMembersTtl;
-            queueMembersMaxSize = queueMembersMaxSize <= 0 ? 1000 : queueMembersMaxSize;
-            usersTtl = usersTtl == null ? Duration.ofMinutes(2) : usersTtl;
-            usersMaxSize = usersMaxSize <= 0 ? 2000 : usersMaxSize;
-            presenceTtl = presenceTtl == null ? Duration.ofSeconds(15) : presenceTtl;
-            presenceMaxSize = presenceMaxSize <= 0 ? 2000 : presenceMaxSize;
-            liveMetricsTtl = liveMetricsTtl == null ? Duration.ofSeconds(10) : liveMetricsTtl;
-            liveMetricsMaxSize = liveMetricsMaxSize <= 0 ? 500 : liveMetricsMaxSize;
-            datatablesTtl = datatablesTtl == null ? Duration.ofMinutes(5) : datatablesTtl;
-            datatablesMaxSize = datatablesMaxSize <= 0 ? 1000 : datatablesMaxSize;
-            contactsTtl = contactsTtl == null ? Duration.ofMinutes(2) : contactsTtl;
-            contactsMaxSize = contactsMaxSize <= 0 ? 2000 : contactsMaxSize;
-        }
-
-        public static Cache defaults() {
-            return new Cache(
-                    Duration.ofMinutes(30), 10,
-                    Duration.ofMinutes(15), 200,
-                    Duration.ofMinutes(10), 1000,
-                    Duration.ofMinutes(5), 1000,
-                    Duration.ofMinutes(1), 1000,
-                    Duration.ofMinutes(2), 2000,
-                    Duration.ofSeconds(15), 2000,
-                    Duration.ofSeconds(10), 500,
-                    Duration.ofMinutes(5), 1000,
-                    Duration.ofMinutes(2), 2000
-            );
         }
     }
 
@@ -228,20 +163,6 @@ public record GenesysProperties(
 
         public static Feign defaults() {
             return new Feign(Boolean.TRUE);
-        }
-    }
-
-    public record Web(
-            Boolean correlationFilterEnabled,
-            Boolean problemDetailsEnabled
-    ) {
-        public Web {
-            correlationFilterEnabled = correlationFilterEnabled == null ? Boolean.TRUE : correlationFilterEnabled;
-            problemDetailsEnabled = problemDetailsEnabled == null ? Boolean.TRUE : problemDetailsEnabled;
-        }
-
-        public static Web defaults() {
-            return new Web(Boolean.TRUE, Boolean.TRUE);
         }
     }
 

@@ -1,5 +1,8 @@
-package com.ilkeratik.genesys.sample.crm;
+package com.ilkeratik.genesys.sample.infrastructure.crm;
 
+import com.ilkeratik.genesys.sample.domain.model.CrmCustomer;
+import com.ilkeratik.genesys.sample.domain.model.CrmNote;
+import com.ilkeratik.genesys.sample.domain.port.ExternalCrmPort;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -8,11 +11,11 @@ import org.springframework.context.annotation.Fallback;
 import org.springframework.stereotype.Component;
 
 /**
- * In-memory sandbox {@link ExternalCrmProvider} used when no real CRM adapter bean is supplied.
+ * In-memory sandbox {@link ExternalCrmPort} adapter used when no real CRM adapter bean is supplied.
  */
 @Component
 @Fallback
-public class SandboxExternalCrmProvider implements ExternalCrmProvider {
+public class SandboxExternalCrmAdapter implements ExternalCrmPort {
 
     private static final List<CrmCustomer> CUSTOMERS = List.of(
             new CrmCustomer(
