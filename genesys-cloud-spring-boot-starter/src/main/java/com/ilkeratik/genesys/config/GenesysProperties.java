@@ -85,7 +85,9 @@ public record GenesysProperties(
             @NotNull Duration liveMetricsTtl,
             @Min(1) int liveMetricsMaxSize,
             @NotNull Duration datatablesTtl,
-            @Min(1) int datatablesMaxSize
+            @Min(1) int datatablesMaxSize,
+            @NotNull Duration contactsTtl,
+            @Min(1) int contactsMaxSize
     ) {
         public Cache {
             organizationTtl = organizationTtl == null ? Duration.ofMinutes(30) : organizationTtl;
@@ -106,6 +108,8 @@ public record GenesysProperties(
             liveMetricsMaxSize = liveMetricsMaxSize <= 0 ? 500 : liveMetricsMaxSize;
             datatablesTtl = datatablesTtl == null ? Duration.ofMinutes(5) : datatablesTtl;
             datatablesMaxSize = datatablesMaxSize <= 0 ? 1000 : datatablesMaxSize;
+            contactsTtl = contactsTtl == null ? Duration.ofMinutes(2) : contactsTtl;
+            contactsMaxSize = contactsMaxSize <= 0 ? 2000 : contactsMaxSize;
         }
 
         public static Cache defaults() {
@@ -118,7 +122,8 @@ public record GenesysProperties(
                     Duration.ofMinutes(2), 2000,
                     Duration.ofSeconds(15), 2000,
                     Duration.ofSeconds(10), 500,
-                    Duration.ofMinutes(5), 1000
+                    Duration.ofMinutes(5), 1000,
+                    Duration.ofMinutes(2), 2000
             );
         }
     }

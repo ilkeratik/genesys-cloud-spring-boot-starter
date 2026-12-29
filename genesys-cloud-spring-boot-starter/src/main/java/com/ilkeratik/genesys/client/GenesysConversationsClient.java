@@ -1,7 +1,9 @@
 package com.ilkeratik.genesys.client;
 
 import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
+import java.util.List;
 import java.util.Map;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
@@ -20,6 +22,9 @@ public interface GenesysConversationsClient {
 
     @GetMapping(value = "/api/v2/conversations/{conversationId}", produces = MediaType.APPLICATION_JSON_VALUE)
     GenesysConversation getConversation(@PathVariable("conversationId") String conversationId);
+
+    @GetMapping(value = "/api/v2/conversations/{conversationId}/recordings", produces = MediaType.APPLICATION_JSON_VALUE)
+    List<GenesysRecording> getRecordings(@PathVariable("conversationId") String conversationId);
 
     @PatchMapping(
             value = "/api/v2/conversations/{conversationId}/participants/{participantId}/attributes",

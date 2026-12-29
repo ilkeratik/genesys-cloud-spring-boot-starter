@@ -24,11 +24,33 @@
           "state": "active",
           "division": { "id": "d-home", "name": "Home", "homeDivision": true },
           "selfUri": "/api/v2/users/u-1001"
+        },
+        {
+          "id": "u-1002",
+          "name": "Ilker Atik",
+          "email": "ilker.atik@example.com",
+          "username": "ilker.atik@example.com",
+          "department": "Contact Center Ops",
+          "title": "Contact Center Supervisor",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/users/u-1002"
+        },
+        {
+          "id": "u-1003",
+          "name": "Lucas Ferreira",
+          "email": "lucas.ferreira@example.com",
+          "username": "lucas.ferreira@example.com",
+          "department": "Billing & Payments",
+          "title": "Tier 2 Agent",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/users/u-1003"
         }
       ],
       "pageSize": 25,
       "pageNumber": 1,
-      "total": 1,
+      "total": 3,
       "pageCount": 1
     }
   }

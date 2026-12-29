@@ -9,6 +9,7 @@ import com.ilkeratik.genesys.model.GenesysDataTable;
 import com.ilkeratik.genesys.model.GenesysDivision;
 import com.ilkeratik.genesys.model.GenesysOrganization;
 import com.ilkeratik.genesys.model.GenesysPage;
+import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
 import com.ilkeratik.genesys.model.QueueObservationQueryRequest;
 import com.ilkeratik.genesys.model.QueueObservationQueryResponse;
@@ -16,6 +17,8 @@ import com.ilkeratik.genesys.service.GenesysAnalyticsService;
 import com.ilkeratik.genesys.service.GenesysArchitectService;
 import com.ilkeratik.genesys.service.GenesysConversationsService;
 import com.ilkeratik.genesys.service.GenesysOrganizationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -37,6 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/genesys")
+@Tag(name = "Operations, Analytics & Cache", description = "Organization, conversations, recordings, analytics, Architect Data Tables, and cache admin")
 public class GenesysOperationsController {
 
     private final GenesysOrganizationService organizationService;
@@ -60,11 +64,13 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/organization")
+    @Operation(summary = "Get organization metadata (cached 30m)")
     public GenesysOrganization getOrganization() {
         return organizationService.getOrganization();
     }
 
     @GetMapping("/divisions")
+    @Operation(summary = "List divisions (cached 15m)")
     public GenesysPage<GenesysDivision> listDivisions(
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,
             @RequestParam(defaultValue = "25") @Min(1) @Max(100) int pageSize
@@ -73,16 +79,25 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/divisions/{divisionId}")
+    @Operation(summary = "Get division by ID (cached 15m)")
     public GenesysDivision getDivision(@PathVariable @NotBlank String divisionId) {
         return organizationService.getDivision(divisionId);
     }
 
     @GetMapping("/conversations/{conversationId}")
+    @Operation(summary = "Get conversation detail and participant attributes")
     public GenesysConversation getConversation(@PathVariable @NotBlank String conversationId) {
         return conversationsService.getConversation(conversationId);
     }
 
+    @GetMapping("/conversations/{conversationId}/recordings")
+    @Operation(summary = "List recording metadata for a conversation")
+    public List<GenesysRecording> getConversationRecordings(@PathVariable @NotBlank String conversationId) {
+        return conversationsService.getRecordings(conversationId);
+    }
+
     @PatchMapping("/conversations/{conversationId}/participants/{participantId}/attributes")
+    @Operation(summary = "Update participant attributes (write-safe: retries 429 only)")
     public Map<String, Object> updateParticipantAttributes(
             @PathVariable @NotBlank String conversationId,
             @PathVariable @NotBlank String participantId,
@@ -92,6 +107,7 @@ public class GenesysOperationsController {
     }
 
     @PostMapping("/analytics/conversations/query")
+    @Operation(summary = "Query Analytics Conversation Details")
     public ConversationDetailsQueryResponse queryConversationDetails(
             @Valid @RequestBody ConversationDetailsQueryRequest request
     ) {
@@ -99,6 +115,7 @@ public class GenesysOperationsController {
     }
 
     @PostMapping("/analytics/queues/observations")
+    @Operation(summary = "Query live queue observations (cached 10s)")
     public QueueObservationQueryResponse queryQueueObservations(
             @Valid @RequestBody QueueObservationQueryRequest request
     ) {
@@ -106,6 +123,7 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/datatables")
+    @Operation(summary = "List Architect Data Tables (cached 5m)")
     public GenesysPage<GenesysDataTable> listDataTables(
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,
             @RequestParam(defaultValue = "25") @Min(1) @Max(100) int pageSize,
@@ -115,6 +133,7 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/datatables/{datatableId}/rows")
+    @Operation(summary = "List Architect Data Table rows (cached 5m)")
     public GenesysPage<Map<String, Object>> listDataTableRows(
             @PathVariable @NotBlank String datatableId,
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,
@@ -125,6 +144,7 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/datatables/{datatableId}/rows/{rowId}")
+    @Operation(summary = "Get Architect Data Table row (cached 5m)")
     public Map<String, Object> getDataTableRow(
             @PathVariable @NotBlank String datatableId,
             @PathVariable @NotBlank String rowId,
@@ -134,17 +154,20 @@ public class GenesysOperationsController {
     }
 
     @GetMapping("/cache/stats")
+    @Operation(summary = "Get live Caffeine cache statistics across all regions")
     public List<GenesysCacheStats> getCacheStats() {
         return cacheAdminService.snapshotStats();
     }
 
     @DeleteMapping("/cache")
+    @Operation(summary = "Evict all starter cache regions")
     public ResponseEntity<Void> evictAllCaches() {
         cacheAdminService.evictAll();
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/cache/{cacheName}")
+    @Operation(summary = "Evict a single starter cache region")
     public ResponseEntity<Void> evictCache(@PathVariable @NotBlank String cacheName) {
         return cacheAdminService.evictCache(cacheName)
                 ? ResponseEntity.noContent().build()

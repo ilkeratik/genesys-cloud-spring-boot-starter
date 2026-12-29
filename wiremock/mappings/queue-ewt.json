@@ -1,20 +1,64 @@
 {
-  "request": {
-    "method": "GET",
-    "urlPathPattern": "/api/v2/routing/queues/[^/]+/estimatedwaittime"
-  },
-  "response": {
-    "status": 200,
-    "headers": {
-      "Content-Type": "application/json",
-      "ININ-Correlation-Id": "wm-ewt-corr-001",
-      "inin-ratelimit-count": "16",
-      "inin-ratelimit-allowed": "1000",
-      "inin-ratelimit-reset": "44"
+  "mappings": [
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/routing/queues/q-2001/estimatedwaittime"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ewt-2001" },
+        "jsonBody": { "estimatedWaitTimeSeconds": 42, "mediaType": "call" }
+      }
     },
-    "jsonBody": {
-      "estimatedWaitTimeSeconds": 42,
-      "mediaType": "call"
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/routing/queues/q-2002/estimatedwaittime"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ewt-2002" },
+        "jsonBody": { "estimatedWaitTimeSeconds": 18, "mediaType": "call" }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/routing/queues/q-2003/estimatedwaittime"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ewt-2003" },
+        "jsonBody": { "estimatedWaitTimeSeconds": 65, "mediaType": "chat" }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/routing/queues/q-2004/estimatedwaittime"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ewt-2004" },
+        "jsonBody": { "estimatedWaitTimeSeconds": 195, "mediaType": "email" }
+      }
+    },
+    {
+      "priority": 5,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/v2/routing/queues/[^/]+/estimatedwaittime"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-ewt-default" },
+        "jsonBody": { "estimatedWaitTimeSeconds": 42, "mediaType": "call" }
+      }
     }
-  }
+  ]
 }

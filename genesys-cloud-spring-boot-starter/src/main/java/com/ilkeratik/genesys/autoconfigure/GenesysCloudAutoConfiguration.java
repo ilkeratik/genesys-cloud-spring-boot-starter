@@ -7,6 +7,7 @@ import com.ilkeratik.genesys.auth.InMemoryGenesysTokenStore;
 import com.ilkeratik.genesys.client.GenesysAnalyticsClient;
 import com.ilkeratik.genesys.client.GenesysArchitectClient;
 import com.ilkeratik.genesys.client.GenesysConversationsClient;
+import com.ilkeratik.genesys.client.GenesysExternalContactsClient;
 import com.ilkeratik.genesys.client.GenesysOrganizationClient;
 import com.ilkeratik.genesys.client.GenesysRoutingClient;
 import com.ilkeratik.genesys.client.GenesysUsersClient;
@@ -15,6 +16,7 @@ import com.ilkeratik.genesys.ratelimit.GenesysRateLimitTracker;
 import com.ilkeratik.genesys.service.GenesysAnalyticsService;
 import com.ilkeratik.genesys.service.GenesysArchitectService;
 import com.ilkeratik.genesys.service.GenesysConversationsService;
+import com.ilkeratik.genesys.service.GenesysExternalContactsService;
 import com.ilkeratik.genesys.service.GenesysOrganizationService;
 import com.ilkeratik.genesys.service.GenesysResilientExecutor;
 import com.ilkeratik.genesys.service.GenesysRoutingService;
@@ -45,7 +47,8 @@ import org.springframework.context.annotation.Configuration;
         GenesysOrganizationClient.class,
         GenesysAnalyticsClient.class,
         GenesysConversationsClient.class,
-        GenesysArchitectClient.class
+        GenesysArchitectClient.class,
+        GenesysExternalContactsClient.class
 })
 public class GenesysCloudAutoConfiguration {
 
@@ -147,5 +150,14 @@ public class GenesysCloudAutoConfiguration {
             GenesysResilientExecutor executor
     ) {
         return new GenesysArchitectService(architectClient, executor);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public GenesysExternalContactsService genesysExternalContactsService(
+            GenesysExternalContactsClient contactsClient,
+            GenesysResilientExecutor executor
+    ) {
+        return new GenesysExternalContactsService(contactsClient, executor);
     }
 }

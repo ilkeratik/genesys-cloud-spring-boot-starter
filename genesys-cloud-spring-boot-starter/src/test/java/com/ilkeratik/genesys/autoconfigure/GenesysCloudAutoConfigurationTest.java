@@ -13,6 +13,7 @@ import com.ilkeratik.genesys.logging.CorrelationAndAuditFilter;
 import com.ilkeratik.genesys.service.GenesysAnalyticsService;
 import com.ilkeratik.genesys.service.GenesysArchitectService;
 import com.ilkeratik.genesys.service.GenesysConversationsService;
+import com.ilkeratik.genesys.service.GenesysExternalContactsService;
 import com.ilkeratik.genesys.service.GenesysOrganizationService;
 import com.ilkeratik.genesys.service.GenesysResilientExecutor;
 import com.ilkeratik.genesys.service.GenesysRoutingService;
@@ -63,6 +64,7 @@ class GenesysCloudAutoConfigurationTest {
             assertThat(ctx).hasSingleBean(GenesysAnalyticsService.class);
             assertThat(ctx).hasSingleBean(GenesysConversationsService.class);
             assertThat(ctx).hasSingleBean(GenesysArchitectService.class);
+            assertThat(ctx).hasSingleBean(GenesysExternalContactsService.class);
             assertThat(ctx).hasSingleBean(GenesysCacheAdminService.class);
             assertThat(ctx).hasBean(GenesysCacheNames.CACHE_MANAGER);
             assertThat(ctx).hasSingleBean(GenesysHealthIndicator.class);
@@ -77,6 +79,7 @@ class GenesysCloudAutoConfigurationTest {
                 .run(ctx -> {
                     assertThat(ctx).doesNotHaveBean(GenesysUsersService.class);
                     assertThat(ctx).doesNotHaveBean(GenesysRoutingService.class);
+                    assertThat(ctx).doesNotHaveBean(GenesysExternalContactsService.class);
                     assertThat(ctx).doesNotHaveBean(GenesysResilientExecutor.class);
                     assertThat(ctx).doesNotHaveBean(GenesysCacheNames.CACHE_MANAGER);
                     assertThat(ctx).doesNotHaveBean(GenesysHealthIndicator.class);

@@ -2,7 +2,9 @@ package com.ilkeratik.genesys.service;
 
 import com.ilkeratik.genesys.client.GenesysConversationsClient;
 import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
+import java.util.List;
 import java.util.Map;
 
 public class GenesysConversationsService {
@@ -20,6 +22,10 @@ public class GenesysConversationsService {
 
     public GenesysConversation getConversation(String conversationId) {
         return executor.executeRead(() -> conversationsClient.getConversation(conversationId));
+    }
+
+    public List<GenesysRecording> getRecordings(String conversationId) {
+        return executor.executeRead(() -> conversationsClient.getRecordings(conversationId));
     }
 
     /**

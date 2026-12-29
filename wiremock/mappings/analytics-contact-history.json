@@ -1,0 +1,340 @@
+{
+  "mappings": [
+    {
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/api/v2/analytics/conversations/details/query",
+        "bodyPatterns": [
+          { "contains": "c-9002" }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-hist-9002" },
+        "jsonBody": {
+          "totalHits": 3,
+          "conversations": [
+            {
+              "conversationId": "conv-5005",
+              "conversationStart": "2026-12-28T15:10:00Z",
+              "conversationEnd": "2026-12-28T15:19:40Z",
+              "originatingDirection": "inbound",
+              "participants": [
+                {
+                  "participantId": "p-cust-5005",
+                  "participantName": "Marcus Chen",
+                  "purpose": "customer",
+                  "externalContactId": "c-9002",
+                  "sessions": [
+                    { "sessionId": "s-1", "mediaType": "chat", "direction": "inbound", "ani": "webchat://nordicpay.io", "dnis": "Billing_Digital_Chat", "segments": [{ "segmentType": "interact", "queueId": "q-2003" }] }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5005",
+                  "userId": "u-1003",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-2",
+                      "mediaType": "chat",
+                      "direction": "inbound",
+                      "segments": [{ "segmentType": "wrapup", "queueId": "q-2003", "wrapUpCode": "wu-2", "wrapUpNote": "Invoice PDF re-issued for Q4.", "disconnectType": "peer" }],
+                      "metrics": [{ "name": "tHandle", "value": 412000 }, { "name": "tTalk", "value": 360000 }, { "name": "tAcw", "value": 52000 }, { "name": "tWait", "value": 31000 }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conversationId": "conv-5006",
+              "conversationStart": "2026-12-19T11:02:00Z",
+              "conversationEnd": "2026-12-19T11:09:10Z",
+              "originatingDirection": "inbound",
+              "participants": [
+                {
+                  "participantId": "p-cust-5006",
+                  "participantName": "Marcus Chen",
+                  "purpose": "customer",
+                  "externalContactId": "c-9002",
+                  "sessions": [
+                    { "sessionId": "s-3", "mediaType": "voice", "direction": "inbound", "ani": "tel:+442079460912", "dnis": "tel:+442079460001", "segments": [{ "segmentType": "interact", "queueId": "q-2001" }] }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5006",
+                  "userId": "u-1001",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-4",
+                      "mediaType": "voice",
+                      "direction": "inbound",
+                      "segments": [{ "segmentType": "wrapup", "queueId": "q-2001", "wrapUpCode": "wu-1", "wrapUpNote": "API webhook secret rotated.", "disconnectType": "client" }],
+                      "metrics": [{ "name": "tHandle", "value": 318000 }, { "name": "tTalk", "value": 274000 }, { "name": "tAcw", "value": 44000 }, { "name": "tWait", "value": 22000 }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conversationId": "conv-5007",
+              "conversationStart": "2026-12-10T08:45:00Z",
+              "conversationEnd": "2026-12-10T09:01:20Z",
+              "originatingDirection": "inbound",
+              "participants": [
+                {
+                  "participantId": "p-cust-5007",
+                  "participantName": "Marcus Chen",
+                  "purpose": "customer",
+                  "externalContactId": "c-9002",
+                  "sessions": [
+                    { "sessionId": "s-5", "mediaType": "email", "direction": "inbound", "ani": "mailto:marcus.chen@nordicpay.io", "dnis": "mailto:support@acme.example", "segments": [{ "segmentType": "interact", "queueId": "q-2004" }] }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5007",
+                  "userId": "u-1002",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-6",
+                      "mediaType": "email",
+                      "direction": "inbound",
+                      "segments": [{ "segmentType": "wrapup", "queueId": "q-2004", "wrapUpCode": "wu-4", "wrapUpNote": "Sent PCI compliance attestation.", "disconnectType": "client" }],
+                      "metrics": [{ "name": "tHandle", "value": 540000 }, { "name": "tTalk", "value": 480000 }, { "name": "tAcw", "value": 60000 }, { "name": "tWait", "value": 140000 }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/api/v2/analytics/conversations/details/query"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-hist-default", "inin-ratelimit-count": "29", "inin-ratelimit-allowed": "1000", "inin-ratelimit-reset": "31" },
+        "jsonBody": {
+          "totalHits": 4,
+          "conversations": [
+            {
+              "conversationId": "conv-5001",
+              "conversationStart": "2026-12-29T09:18:00Z",
+              "conversationEnd": "2026-12-29T09:26:45Z",
+              "originatingDirection": "inbound",
+              "divisionIds": ["d-home"],
+              "participants": [
+                {
+                  "participantId": "p-cust-5001",
+                  "participantName": "Sofia Mendes",
+                  "purpose": "customer",
+                  "externalContactId": "c-9001",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5001-c",
+                      "mediaType": "voice",
+                      "direction": "inbound",
+                      "ani": "tel:+351210498821",
+                      "dnis": "tel:+351800555100",
+                      "segments": [{ "segmentType": "interact", "queueId": "q-2002" }]
+                    }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5001",
+                  "userId": "u-1001",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5001-a",
+                      "mediaType": "voice",
+                      "direction": "inbound",
+                      "segments": [
+                        {
+                          "segmentType": "wrapup",
+                          "queueId": "q-2002",
+                          "wrapUpCode": "wu-1",
+                          "wrapUpNote": "Verified SEPA limit increase and confirmed next billing cycle.",
+                          "disconnectType": "peer"
+                        }
+                      ],
+                      "metrics": [
+                        { "name": "tWait", "value": 16000 },
+                        { "name": "tTalk", "value": 342000 },
+                        { "name": "tAcw", "value": 48000 },
+                        { "name": "tHandle", "value": 390000 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conversationId": "conv-5002",
+              "conversationStart": "2026-12-25T14:05:00Z",
+              "conversationEnd": "2026-12-25T14:16:10Z",
+              "originatingDirection": "inbound",
+              "divisionIds": ["d-home"],
+              "participants": [
+                {
+                  "participantId": "p-cust-5002",
+                  "participantName": "Sofia Mendes",
+                  "purpose": "customer",
+                  "externalContactId": "c-9001",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5002-c",
+                      "mediaType": "chat",
+                      "direction": "inbound",
+                      "ani": "webchat://portal.acme-enterprise.eu",
+                      "dnis": "Billing_Digital_Chat",
+                      "segments": [{ "segmentType": "interact", "queueId": "q-2003" }]
+                    }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5002",
+                  "userId": "u-1003",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5002-a",
+                      "mediaType": "chat",
+                      "direction": "inbound",
+                      "segments": [
+                        {
+                          "segmentType": "wrapup",
+                          "queueId": "q-2003",
+                          "wrapUpCode": "wu-2",
+                          "wrapUpNote": "Shared updated invoice breakdown and PO reference.",
+                          "disconnectType": "client"
+                        }
+                      ],
+                      "metrics": [
+                        { "name": "tWait", "value": 28000 },
+                        { "name": "tTalk", "value": 420000 },
+                        { "name": "tAcw", "value": 35000 },
+                        { "name": "tHandle", "value": 455000 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conversationId": "conv-5003",
+              "conversationStart": "2026-12-18T10:30:00Z",
+              "conversationEnd": "2026-12-18T10:44:22Z",
+              "originatingDirection": "inbound",
+              "divisionIds": ["d-home"],
+              "participants": [
+                {
+                  "participantId": "p-cust-5003",
+                  "participantName": "Sofia Mendes",
+                  "purpose": "customer",
+                  "externalContactId": "c-9001",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5003-c",
+                      "mediaType": "email",
+                      "direction": "inbound",
+                      "ani": "mailto:sofia.mendes@acme-enterprise.eu",
+                      "dnis": "mailto:vip-support@acme.example",
+                      "segments": [{ "segmentType": "interact", "queueId": "q-2004" }]
+                    }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5003",
+                  "userId": "u-1002",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5003-a",
+                      "mediaType": "email",
+                      "direction": "inbound",
+                      "segments": [
+                        {
+                          "segmentType": "wrapup",
+                          "queueId": "q-2004",
+                          "wrapUpCode": "wu-3",
+                          "wrapUpNote": "Escalated SSO certificate rotation window to Ops.",
+                          "disconnectType": "client"
+                        }
+                      ],
+                      "metrics": [
+                        { "name": "tWait", "value": 165000 },
+                        { "name": "tTalk", "value": 510000 },
+                        { "name": "tAcw", "value": 58000 },
+                        { "name": "tHandle", "value": 568000 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "conversationId": "conv-5004",
+              "conversationStart": "2026-12-11T17:12:00Z",
+              "conversationEnd": "2026-12-11T17:19:05Z",
+              "originatingDirection": "outbound",
+              "divisionIds": ["d-home"],
+              "participants": [
+                {
+                  "participantId": "p-cust-5004",
+                  "participantName": "Sofia Mendes",
+                  "purpose": "customer",
+                  "externalContactId": "c-9001",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5004-c",
+                      "mediaType": "message",
+                      "direction": "outbound",
+                      "ani": "whatsapp:+351913407710",
+                      "dnis": "whatsapp:+351800555900",
+                      "segments": [{ "segmentType": "interact", "queueId": "q-2001" }]
+                    }
+                  ]
+                },
+                {
+                  "participantId": "p-agt-5004",
+                  "userId": "u-1001",
+                  "purpose": "agent",
+                  "sessions": [
+                    {
+                      "sessionId": "s-5004-a",
+                      "mediaType": "message",
+                      "direction": "outbound",
+                      "segments": [
+                        {
+                          "segmentType": "wrapup",
+                          "queueId": "q-2001",
+                          "wrapUpCode": "wu-4",
+                          "wrapUpNote": "Proactive maintenance notification acknowledged.",
+                          "disconnectType": "peer"
+                        }
+                      ],
+                      "metrics": [
+                        { "name": "tWait", "value": 0 },
+                        { "name": "tTalk", "value": 245000 },
+                        { "name": "tAcw", "value": 25000 },
+                        { "name": "tHandle", "value": 270000 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

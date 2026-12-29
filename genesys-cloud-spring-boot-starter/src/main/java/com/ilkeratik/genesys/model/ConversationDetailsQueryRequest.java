@@ -1,22 +1,39 @@
 package com.ilkeratik.genesys.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public record ConversationDetailsQueryRequest(
         @NotBlank(message = "interval is required (ISO-8601 range, e.g. 2026-12-01T00:00:00Z/2026-12-02T00:00:00Z)")
         String interval,
         @Valid PagingSpec paging,
         String order,
-        String orderBy
+        String orderBy,
+        @Valid List<SegmentFilter> segmentFilters
 ) {
+    public ConversationDetailsQueryRequest(String interval, PagingSpec paging, String order, String orderBy) {
+        this(interval, paging, order, orderBy, List.of());
+    }
+
     public ConversationDetailsQueryRequest {
         paging = paging == null ? new PagingSpec(25, 1) : paging;
         order = (order == null || order.isBlank()) ? "desc" : order;
         orderBy = (orderBy == null || orderBy.isBlank()) ? "conversationStart" : orderBy;
+        segmentFilters = segmentFilters == null ? List.of() : List.copyOf(segmentFilters);
     }
 
     public record PagingSpec(@Min(1) @Max(100) int pageSize, @Min(1) int pageNumber) {}
+
+    public record SegmentFilter(String type, @Valid List<Predicate> predicates) {}
+
+    public record Predicate(String type, String dimension, String operator, String value) {
+        public static Predicate dimension(String dimension, String operator, String value) {
+            return new Predicate("dimension", dimension, operator, value);
+        }
+    }
 }

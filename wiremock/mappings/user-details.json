@@ -1,0 +1,105 @@
+{
+  "mappings": [
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPath": "/api/v2/users/u-1001" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "id": "u-1001",
+          "name": "Sofia Martins",
+          "email": "sofia.martins@example.com",
+          "department": "Customer Support",
+          "title": "Senior Specialist",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true }
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPath": "/api/v2/users/u-1002" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "id": "u-1002",
+          "name": "Ilker Atik",
+          "email": "ilker.atik@example.com",
+          "department": "Contact Center Ops",
+          "title": "Contact Center Supervisor",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true }
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPath": "/api/v2/users/u-1003" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "id": "u-1003",
+          "name": "Lucas Ferreira",
+          "email": "lucas.ferreira@example.com",
+          "department": "Billing & Payments",
+          "title": "Tier 2 Agent",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true }
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "urlPathPattern": "/api/v2/users/[^/]+/presences/purecloud" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "source": "PURECLOUD",
+          "primary": true,
+          "presenceDefinition": { "id": "6a3af858-942f-489d-9700-5f9bcdcdae9b", "systemPresence": "On Queue" },
+          "message": "Ready for VIP & Retail interactions",
+          "modifiedDate": "2026-12-29T09:00:00Z"
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "urlPathPattern": "/api/v2/users/[^/]+/queues" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "entities": [
+            { "id": "q-2001", "name": "Retail_EN_Support", "memberCount": 18 },
+            { "id": "q-2002", "name": "VIP_Enterprise_Voice", "memberCount": 9 },
+            { "id": "q-2003", "name": "Billing_Digital_Chat", "memberCount": 14 }
+          ],
+          "pageSize": 25,
+          "pageNumber": 1,
+          "total": 3,
+          "pageCount": 1
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "urlPathPattern": "/api/v2/users/[^/]+/routingskills" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "entities": [
+            { "id": "sk-1", "name": "English", "proficiency": 5.0, "state": "active" },
+            { "id": "sk-2", "name": "Portuguese", "proficiency": 5.0, "state": "active" },
+            { "id": "sk-3", "name": "Enterprise_Billing", "proficiency": 4.0, "state": "active" }
+          ],
+          "pageSize": 25,
+          "pageNumber": 1,
+          "total": 3,
+          "pageCount": 1
+        }
+      }
+    }
+  ]
+}

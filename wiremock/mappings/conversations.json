@@ -1,0 +1,119 @@
+{
+  "mappings": [
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPath": "/api/v2/conversations/conv-5001" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-conv-5001" },
+        "jsonBody": {
+          "id": "conv-5001",
+          "startTime": "2026-12-29T09:18:00Z",
+          "endTime": "2026-12-29T09:26:45Z",
+          "address": "tel:+351210498821",
+          "participants": [
+            {
+              "id": "p-cust-5001",
+              "name": "Sofia Mendes",
+              "purpose": "customer",
+              "queueId": "q-2002",
+              "attributes": {
+                "crmCaseId": "CRM-48219",
+                "tier": "Platinum",
+                "intent": "sepa_limit_increase",
+                "verified": "true",
+                "preferredLanguage": "en-GB"
+              }
+            },
+            {
+              "id": "p-agt-5001",
+              "name": "Sofia Martins",
+              "purpose": "agent",
+              "queueId": "q-2002",
+              "userId": "u-1001",
+              "attributes": {
+                "desk": "Lisbon-Hub-1",
+                "callbackRequested": "false"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 5,
+      "request": { "method": "GET", "urlPathPattern": "/api/v2/conversations/[^/]+" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-conv-generic" },
+        "jsonBody": {
+          "id": "{{request.pathSegments.[3]}}",
+          "startTime": "2026-12-25T14:05:00Z",
+          "endTime": "2026-12-25T14:16:10Z",
+          "address": "portal.acme-enterprise.eu",
+          "participants": [
+            {
+              "id": "p-cust-default",
+              "name": "External Customer",
+              "purpose": "customer",
+              "queueId": "q-2003",
+              "attributes": {
+                "crmCaseId": "CRM-47902",
+                "tier": "Gold",
+                "intent": "billing_inquiry",
+                "verified": "true"
+              }
+            },
+            {
+              "id": "p-agt-default",
+              "name": "Lucas Ferreira",
+              "purpose": "agent",
+              "queueId": "q-2003",
+              "userId": "u-1003",
+              "attributes": { "desk": "Remote-EU" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/v2/conversations/[^/]+/recordings"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-rec-001" },
+        "jsonBody": [
+          {
+            "id": "rec-7001",
+            "conversationId": "{{request.pathSegments.[3]}}",
+            "name": "Primary interaction recording",
+            "startTime": "2026-12-29T09:18:16Z",
+            "endTime": "2026-12-29T09:24:08Z",
+            "media": "audio",
+            "mediaSubtype": "Trunk",
+            "fileState": "AVAILABLE",
+            "annotations": [
+              { "id": "ann-1", "name": "Verification", "type": "compliance", "description": "MFA identity verified at 00:42" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "urlPathPattern": "/api/v2/conversations/[^/]+/participants/[^/]+/attributes"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-attr-patch-200" },
+        "jsonBody": {
+          "status": "updated",
+          "note": "Participant attributes accepted (sandbox mock)"
+        }
+      }
+    }
+  ]
+}

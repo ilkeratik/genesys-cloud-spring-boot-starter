@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/routing/wrapupcodes"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-wrapup-001" },
+    "jsonBody": {
+      "entities": [
+        { "id": "wu-1", "name": "Resolved — First Contact" },
+        { "id": "wu-2", "name": "Billing Adjustment Sent" },
+        { "id": "wu-3", "name": "Escalated to Engineering" },
+        { "id": "wu-4", "name": "Proactive Follow-Up" }
+      ],
+      "pageSize": 100,
+      "pageNumber": 1,
+      "total": 4,
+      "pageCount": 1
+    }
+  }
+}

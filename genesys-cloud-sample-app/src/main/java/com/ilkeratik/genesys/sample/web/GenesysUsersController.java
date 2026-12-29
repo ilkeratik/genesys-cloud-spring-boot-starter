@@ -9,6 +9,8 @@ import com.ilkeratik.genesys.model.GenesysUserPresence;
 import com.ilkeratik.genesys.model.GenesysUserSearchRequest;
 import com.ilkeratik.genesys.model.GenesysUserSearchResponse;
 import com.ilkeratik.genesys.service.GenesysUsersService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/genesys/users")
+@Tag(name = "Users & Agents", description = "Users, search, presence, ACD routing status, queues, and skills")
 public class GenesysUsersController {
 
     private final GenesysUsersService usersService;
@@ -34,6 +37,7 @@ public class GenesysUsersController {
     }
 
     @GetMapping
+    @Operation(summary = "List users (cached 2m)")
     public GenesysPage<GenesysUser> listUsers(
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,
             @RequestParam(defaultValue = "25") @Min(1) @Max(100) int pageSize,
@@ -44,6 +48,7 @@ public class GenesysUsersController {
     }
 
     @GetMapping("/{userId}")
+    @Operation(summary = "Get user by ID (cached 2m)")
     public GenesysUser getUser(
             @PathVariable @NotBlank String userId,
             @RequestParam(required = false) String expand
@@ -52,21 +57,25 @@ public class GenesysUsersController {
     }
 
     @PostMapping("/search")
+    @Operation(summary = "Search users")
     public GenesysUserSearchResponse searchUsers(@Valid @RequestBody GenesysUserSearchRequest request) {
         return usersService.searchUsers(request);
     }
 
     @GetMapping("/{userId}/presence")
+    @Operation(summary = "Get user presence (cached 15s)")
     public GenesysUserPresence getUserPresence(@PathVariable @NotBlank String userId) {
         return usersService.getUserPresence(userId);
     }
 
     @GetMapping("/{userId}/routing-status")
+    @Operation(summary = "Get user ACD routing status (cached 15s)")
     public GenesysRoutingStatus getUserRoutingStatus(@PathVariable @NotBlank String userId) {
         return usersService.getUserRoutingStatus(userId);
     }
 
     @GetMapping("/{userId}/queues")
+    @Operation(summary = "List queues assigned to a user (cached 2m)")
     public GenesysPage<GenesysQueue> getUserQueues(
             @PathVariable @NotBlank String userId,
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,
@@ -76,6 +85,7 @@ public class GenesysUsersController {
     }
 
     @GetMapping("/{userId}/skills")
+    @Operation(summary = "List routing skills assigned to a user (cached 2m)")
     public GenesysPage<GenesysRoutingSkill> getUserSkills(
             @PathVariable @NotBlank String userId,
             @RequestParam(defaultValue = "1") @Min(1) int pageNumber,

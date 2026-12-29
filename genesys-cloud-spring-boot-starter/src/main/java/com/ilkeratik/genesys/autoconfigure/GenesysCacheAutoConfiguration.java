@@ -47,6 +47,7 @@ public class GenesysCacheAutoConfiguration {
         registerCache(manager, GenesysCacheNames.USER_PRESENCE, cache.presenceTtl(), cache.presenceMaxSize(), registry);
         registerCache(manager, GenesysCacheNames.LIVE_METRICS, cache.liveMetricsTtl(), cache.liveMetricsMaxSize(), registry);
         registerCache(manager, GenesysCacheNames.DATATABLES, cache.datatablesTtl(), cache.datatablesMaxSize(), registry);
+        registerCache(manager, GenesysCacheNames.CONTACTS, cache.contactsTtl(), cache.contactsMaxSize(), registry);
 
         return manager;
     }

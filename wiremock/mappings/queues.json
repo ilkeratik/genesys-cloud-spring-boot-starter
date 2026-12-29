@@ -21,11 +21,35 @@
           "memberCount": 18,
           "division": { "id": "d-home", "name": "Home", "homeDivision": true },
           "selfUri": "/api/v2/routing/queues/q-2001"
+        },
+        {
+          "id": "q-2002",
+          "name": "VIP_Enterprise_Voice",
+          "description": "Priority voice queue for enterprise accounts",
+          "memberCount": 9,
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/routing/queues/q-2002"
+        },
+        {
+          "id": "q-2003",
+          "name": "Billing_Digital_Chat",
+          "description": "Web chat & messaging queue for billing inquiries",
+          "memberCount": 14,
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/routing/queues/q-2003"
+        },
+        {
+          "id": "q-2004",
+          "name": "Accounts_Email_Desk",
+          "description": "Asynchronous email desk for account changes",
+          "memberCount": 11,
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/routing/queues/q-2004"
         }
       ],
       "pageSize": 25,
       "pageNumber": 1,
-      "total": 1,
+      "total": 4,
       "pageCount": 1
     }
   }

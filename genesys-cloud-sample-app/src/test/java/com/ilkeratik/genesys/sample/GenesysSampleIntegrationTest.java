@@ -442,4 +442,119 @@ class GenesysSampleIntegrationTest {
         wireMock.verify(0, postRequestedFor(urlPathEqualTo("/oauth/token")));
         wireMock.verify(0, getRequestedFor(urlPathEqualTo("/api/v2/users")));
     }
+
+    @Test
+    void openApiDocsAndSwaggerUiAreServed() {
+        ResponseEntity<String> docs = restTemplate.getForEntity("/v3/api-docs", String.class);
+        assertThat(docs.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(docs.getBody()).contains("\"openapi\":\"3.");
+        assertThat(docs.getBody()).contains("/api/v1/genesys/contacts/{contactId}/history");
+
+        ResponseEntity<String> ui = restTemplate.getForEntity("/swagger-ui/index.html", String.class);
+        assertThat(ui.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ui.getBody()).contains("Swagger UI");
+    }
+
+    @Test
+    void contactHistoryEnrichesNamesAndCachesLookups() {
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"entities":[{"id":"c-9001","firstName":"Sofia","lastName":"Mendes"}],"pageSize":25,"pageNumber":1,"total":1,"pageCount":1}
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts/c-9001"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"id":"c-9001","firstName":"Sofia","lastName":"Mendes","workEmail":"sofia@example.com"}
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts/c-9001/notes"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"entities":[{"id":"n-1","noteText":"VIP customer"}],"pageSize":25,"pageNumber":1,"total":1,"pageCount":1}
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/routing/queues"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"entities":[{"id":"q-2002","name":"VIP_Enterprise_Voice"}],"pageSize":100,"pageNumber":1,"total":1,"pageCount":1}
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/routing/wrapupcodes"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"entities":[{"id":"wu-1","name":"Resolved — First Contact"}],"pageSize":100,"pageNumber":1,"total":1,"pageCount":1}
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/users/u-1001"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"id":"u-1001","name":"Sofia Martins"}
+                                """)));
+
+        wireMock.stubFor(post(urlPathEqualTo("/api/v2/analytics/conversations/details/query"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "totalHits": 1,
+                                  "conversations": [{
+                                    "conversationId": "conv-5001",
+                                    "conversationStart": "2026-12-29T09:18:00Z",
+                                    "originatingDirection": "inbound",
+                                    "participants": [
+                                      {"participantId":"p1","purpose":"customer","externalContactId":"c-9001","sessions":[{"mediaType":"voice","direction":"inbound"}]},
+                                      {"participantId":"p2","purpose":"agent","userId":"u-1001","sessions":[{"mediaType":"voice","direction":"inbound","segments":[{"segmentType":"wrapup","queueId":"q-2002","wrapUpCode":"wu-1","wrapUpNote":"Done"}],"metrics":[{"name":"tHandle","value":390000}]}]}
+                                    ]
+                                  }]
+                                }
+                                """)));
+
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/conversations/conv-5001/recordings"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                [{"id":"rec-1","conversationId":"conv-5001","media":"audio","fileState":"AVAILABLE"}]
+                                """)));
+
+        assertThat(restTemplate.getForEntity("/api/v1/genesys/contacts", String.class).getBody())
+                .contains("Sofia");
+        assertThat(restTemplate.getForEntity("/api/v1/genesys/contacts/c-9001", String.class).getBody())
+                .contains("VIP customer");
+
+        ResponseEntity<String> firstHistory = restTemplate.getForEntity(
+                "/api/v1/genesys/contacts/c-9001/history?days=30", String.class);
+        assertThat(firstHistory.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(firstHistory.getBody())
+                .contains("VIP_Enterprise_Voice")
+                .contains("Sofia Martins")
+                .contains("Resolved — First Contact")
+                .contains("390000");
+
+        // Second history call reuses cached queues, wrap-up codes, and agent profile
+        restTemplate.getForEntity("/api/v1/genesys/contacts/c-9001/history?days=30", String.class);
+        wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/routing/queues")));
+        wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/routing/wrapupcodes")));
+        wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/users/u-1001")));
+
+        ResponseEntity<String> recordings = restTemplate.getForEntity(
+                "/api/v1/genesys/conversations/conv-5001/recordings", String.class);
+        assertThat(recordings.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(recordings.getBody()).contains("rec-1").contains("AVAILABLE");
+    }
 }

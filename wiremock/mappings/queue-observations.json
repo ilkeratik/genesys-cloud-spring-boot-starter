@@ -1,0 +1,46 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v2/analytics/queues/observations/query"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-obs-001" },
+    "jsonBody": {
+      "results": [
+        {
+          "group": { "queueId": "q-2001" },
+          "data": [
+            { "metric": "oWaiting", "stats": { "count": 4 } },
+            { "metric": "oInteracting", "stats": { "count": 9 } },
+            { "metric": "oOnQueueUsers", "stats": { "count": 14 } }
+          ]
+        },
+        {
+          "group": { "queueId": "q-2002" },
+          "data": [
+            { "metric": "oWaiting", "stats": { "count": 1 } },
+            { "metric": "oInteracting", "stats": { "count": 5 } },
+            { "metric": "oOnQueueUsers", "stats": { "count": 8 } }
+          ]
+        },
+        {
+          "group": { "queueId": "q-2003" },
+          "data": [
+            { "metric": "oWaiting", "stats": { "count": 6 } },
+            { "metric": "oInteracting", "stats": { "count": 7 } },
+            { "metric": "oOnQueueUsers", "stats": { "count": 11 } }
+          ]
+        },
+        {
+          "group": { "queueId": "q-2004" },
+          "data": [
+            { "metric": "oWaiting", "stats": { "count": 12 } },
+            { "metric": "oInteracting", "stats": { "count": 4 } },
+            { "metric": "oOnQueueUsers", "stats": { "count": 9 } }
+          ]
+        }
+      ]
+    }
+  }
+}

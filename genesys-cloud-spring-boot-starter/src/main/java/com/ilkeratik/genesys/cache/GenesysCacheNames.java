@@ -18,6 +18,7 @@ public final class GenesysCacheNames {
     public static final String USER_PRESENCE = "genesys-user-presence";
     public static final String LIVE_METRICS = "genesys-live-metrics";
     public static final String DATATABLES = "genesys-datatables";
+    public static final String CONTACTS = "genesys-contacts";
 
     public static final List<String> ALL = List.of(
             ORGANIZATION,
@@ -28,7 +29,8 @@ public final class GenesysCacheNames {
             USERS,
             USER_PRESENCE,
             LIVE_METRICS,
-            DATATABLES
+            DATATABLES,
+            CONTACTS
     );
 
     private GenesysCacheNames() {
