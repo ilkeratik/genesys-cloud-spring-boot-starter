@@ -6,17 +6,31 @@ services:
     volumes:
       - ./wiremock/mappings:/home/wiremock/mappings:ro
     command: ["--global-response-templating"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/__admin/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   app:
     build: .
     depends_on:
-      - wiremock
+      wiremock:
+        condition: service_healthy
     ports:
       - "8080:8080"
     environment:
-      GENESYS_REGION: mypurecloud.ie
-      GENESYS_API_BASE_URL: http://wiremock:8080
-      GENESYS_AUTH_BASE_URL: http://wiremock:8080
-      GENESYS_CLIENT_ID: sandbox-client-id
-      GENESYS_CLIENT_SECRET: sandbox-client-secret
-      FEIGN_LOG_LEVEL: DEBUG
+      GENESYS_REGION: ${GENESYS_REGION:-mypurecloud.ie}
+      GENESYS_API_BASE_URL: ${GENESYS_API_BASE_URL:-http://wiremock:8080}
+      GENESYS_AUTH_BASE_URL: ${GENESYS_AUTH_BASE_URL:-http://wiremock:8080}
+      GENESYS_CLIENT_ID: ${GENESYS_CLIENT_ID:-sandbox-client-id}
+      GENESYS_CLIENT_SECRET: ${GENESYS_CLIENT_SECRET:-sandbox-client-secret}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:4173}
+      FEIGN_LOG_LEVEL: ${FEIGN_LOG_LEVEL:-DEBUG}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 20s

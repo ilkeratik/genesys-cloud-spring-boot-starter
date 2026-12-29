@@ -57,6 +57,13 @@ public class CustomerHistoryUseCase {
         return new CustomerProfile(customer, notes);
     }
 
+    public CrmNote addCustomerNote(String crmId, String text, String author) {
+        CrmCustomer customer = crmPort.findByCrmId(crmId)
+                .orElseThrow(() -> new CustomerNotFoundException(crmId));
+        String resolvedAuthor = (author == null || author.isBlank()) ? "Agent" : author.trim();
+        return crmPort.addNote(customer.crmId(), text.trim(), resolvedAuthor);
+    }
+
     public CustomerInteractionHistory getCustomerHistory(
             String crmId,
             int days,
@@ -76,8 +83,13 @@ public class CustomerHistoryUseCase {
         Map<String, String> wrapupNames = directoryPort.wrapupNamesById();
         Map<String, String> agentCache = new LinkedHashMap<>();
 
+        String requestedMedia = normalizeMediaType(mediaType);
+        String requestedQueue = (queueId == null || queueId.isBlank()) ? null : queueId.trim();
+
         List<EnrichedInteraction> interactions = rawInteractions.stream()
                 .map(raw -> enrich(raw, queueNames, wrapupNames, agentCache))
+                .filter(i -> requestedMedia == null || requestedMedia.equals(normalizeMediaType(i.mediaType())))
+                .filter(i -> requestedQueue == null || requestedQueue.equals(i.queueId()))
                 .sorted(Comparator.comparing(
                         i -> i.startTime() == null ? "" : i.startTime(),
                         Comparator.reverseOrder()))
@@ -106,6 +118,14 @@ public class CustomerHistoryUseCase {
                 channelBreakdown,
                 interactions
         );
+    }
+
+    private String normalizeMediaType(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String lower = value.trim().toLowerCase(java.util.Locale.ROOT);
+        return "call".equals(lower) ? "voice" : lower;
     }
 
     private EnrichedInteraction enrich(

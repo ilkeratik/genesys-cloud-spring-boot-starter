@@ -15,31 +15,43 @@ import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Web-layer RFC 9457 {@link ProblemDetail} translator owned by the sample app.
  * Handles domain {@link CustomerNotFoundException}, sealed {@link GenesysApiException},
  * Resilience4j failures, and request validation errors.
  */
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class GenesysProblemDetailAdvice {
 
     private static final Logger log = LoggerFactory.getLogger(GenesysProblemDetailAdvice.class);
     private static final String PROBLEM_TYPE_PREFIX = "https://ilkeratik.com/problems/genesys/";
+
+    private final Clock clock;
+
+    public GenesysProblemDetailAdvice(Clock clock) {
+        this.clock = clock;
+    }
 
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleCustomerNotFound(CustomerNotFoundException ex) {
@@ -174,6 +186,33 @@ public class GenesysProblemDetailAdvice {
                 .body(detail);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        ProblemDetail detail = createBaseProblem(
+                HttpStatus.BAD_REQUEST,
+                "malformed-request",
+                "Malformed Request Body",
+                "Request body could not be parsed as valid JSON."
+        );
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(detail);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String message = "Parameter '" + ex.getName() + "' has an invalid value.";
+        ProblemDetail detail = createBaseProblem(
+                HttpStatus.BAD_REQUEST,
+                "invalid-parameter",
+                "Invalid Request Parameter",
+                message
+        );
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(detail);
+    }
+
     private ResponseEntity<ProblemDetail> buildRateLimitProblem(GenesysRateLimitException ex) {
         ProblemDetail detail = createBaseProblem(
                 HttpStatus.TOO_MANY_REQUESTS,
@@ -220,7 +259,7 @@ public class GenesysProblemDetailAdvice {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detailMessage);
         problem.setType(URI.create(PROBLEM_TYPE_PREFIX + typeSlug));
         problem.setTitle(title);
-        problem.setProperty("timestamp", Instant.now().toString());
+        problem.setProperty("timestamp", Instant.now(clock).toString());
         String correlationId = MDC.get(GenesysCorrelation.MDC_KEY);
         if (correlationId != null) {
             problem.setProperty("correlationId", correlationId);

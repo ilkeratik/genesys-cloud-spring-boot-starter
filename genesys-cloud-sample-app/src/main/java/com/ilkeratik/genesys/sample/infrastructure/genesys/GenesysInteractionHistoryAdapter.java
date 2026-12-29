@@ -1,10 +1,6 @@
 package com.ilkeratik.genesys.sample.infrastructure.genesys;
 
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest;
-import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.ConversationFilter;
-import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.PagingSpec;
-import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.Predicate;
-import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.SegmentFilter;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.ConversationSummary;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.MetricDetail;
@@ -14,7 +10,6 @@ import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.SessionDetai
 import com.ilkeratik.genesys.sample.domain.model.RawInteraction;
 import com.ilkeratik.genesys.sample.domain.port.InteractionHistoryPort;
 import com.ilkeratik.genesys.service.GenesysAnalyticsService;
-import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -33,29 +28,12 @@ public class GenesysInteractionHistoryAdapter implements InteractionHistoryPort 
 
     @Override
     public List<RawInteraction> findByExternalTag(String crmId, String interval, String mediaType, String queueId) {
-        List<ConversationFilter> conversationFilters = List.of(
-                new ConversationFilter("and", List.of(Predicate.dimension("externalTag", "matches", crmId)))
-        );
-
-        List<Predicate> segmentPredicates = new ArrayList<>();
-        if (mediaType != null && !mediaType.isBlank()) {
-            segmentPredicates.add(Predicate.dimension("mediaType", "matches", mediaType.trim().toLowerCase()));
-        }
-        if (queueId != null && !queueId.isBlank()) {
-            segmentPredicates.add(Predicate.dimension("queueId", "matches", queueId.trim()));
-        }
-        List<SegmentFilter> segmentFilters = segmentPredicates.isEmpty()
-                ? List.of()
-                : List.of(new SegmentFilter("and", segmentPredicates));
-
-        ConversationDetailsQueryRequest request = new ConversationDetailsQueryRequest(
-                interval,
-                new PagingSpec(50, 1),
-                "desc",
-                "conversationStart",
-                conversationFilters,
-                segmentFilters
-        );
+        ConversationDetailsQueryRequest request = ConversationDetailsQueryRequest.builder(interval)
+                .externalTag(crmId)
+                .mediaType(mediaType)
+                .queueId(queueId)
+                .page(1, 50)
+                .build();
 
         ConversationDetailsQueryResponse response = analyticsService.queryConversationDetails(request);
         List<ConversationSummary> conversations = response != null && response.conversations() != null

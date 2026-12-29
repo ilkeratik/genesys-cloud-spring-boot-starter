@@ -50,4 +50,77 @@ public record ConversationDetailsQueryRequest(
             return new Predicate("dimension", dimension, operator, value);
         }
     }
+
+    public static Builder builder(String interval) {
+        return new Builder(interval);
+    }
+
+    public static final class Builder {
+        private final String interval;
+        private PagingSpec paging = new PagingSpec(25, 1);
+        private String order = "desc";
+        private String orderBy = "conversationStart";
+        private final java.util.List<Predicate> conversationPredicates = new java.util.ArrayList<>();
+        private final java.util.List<Predicate> segmentPredicates = new java.util.ArrayList<>();
+
+        private Builder(String interval) {
+            this.interval = interval;
+        }
+
+        public Builder externalTag(String tag) {
+            if (tag != null && !tag.isBlank()) {
+                conversationPredicates.add(Predicate.dimension("externalTag", "matches", tag.trim()));
+            }
+            return this;
+        }
+
+        public Builder mediaType(String mediaType) {
+            if (mediaType != null && !mediaType.isBlank()) {
+                segmentPredicates.add(Predicate.dimension("mediaType", "matches", mediaType.trim().toLowerCase(java.util.Locale.ROOT)));
+            }
+            return this;
+        }
+
+        public Builder queueId(String queueId) {
+            if (queueId != null && !queueId.isBlank()) {
+                segmentPredicates.add(Predicate.dimension("queueId", "matches", queueId.trim()));
+            }
+            return this;
+        }
+
+        public Builder conversationPredicate(String dimension, String operator, String value) {
+            if (value != null && !value.isBlank()) {
+                conversationPredicates.add(Predicate.dimension(dimension, operator, value.trim()));
+            }
+            return this;
+        }
+
+        public Builder segmentPredicate(String dimension, String operator, String value) {
+            if (value != null && !value.isBlank()) {
+                segmentPredicates.add(Predicate.dimension(dimension, operator, value.trim()));
+            }
+            return this;
+        }
+
+        public Builder page(int pageNumber, int pageSize) {
+            this.paging = new PagingSpec(pageSize, pageNumber);
+            return this;
+        }
+
+        public Builder order(String order, String orderBy) {
+            this.order = order;
+            this.orderBy = orderBy;
+            return this;
+        }
+
+        public ConversationDetailsQueryRequest build() {
+            List<ConversationFilter> convFilters = conversationPredicates.isEmpty()
+                    ? List.of()
+                    : List.of(new ConversationFilter("and", List.copyOf(conversationPredicates)));
+            List<SegmentFilter> segFilters = segmentPredicates.isEmpty()
+                    ? List.of()
+                    : List.of(new SegmentFilter("and", List.copyOf(segmentPredicates)));
+            return new ConversationDetailsQueryRequest(interval, paging, order, orderBy, convFilters, segFilters);
+        }
+    }
 }

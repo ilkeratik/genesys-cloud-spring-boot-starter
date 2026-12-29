@@ -43,13 +43,13 @@ public record GenesysProperties(
 
     public String resolvedApiBaseUrl() {
         return (apiBaseUrl != null && !apiBaseUrl.isBlank())
-                ? apiBaseUrl
+                ? apiBaseUrl.trim().replaceAll("/+$", "")
                 : "https://api." + region;
     }
 
     public String resolvedAuthBaseUrl() {
         return (authBaseUrl != null && !authBaseUrl.isBlank())
-                ? authBaseUrl
+                ? authBaseUrl.trim().replaceAll("/+$", "")
                 : "https://login." + region;
     }
 

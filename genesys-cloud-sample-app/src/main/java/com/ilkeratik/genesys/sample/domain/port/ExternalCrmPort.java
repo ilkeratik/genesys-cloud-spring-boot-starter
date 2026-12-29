@@ -15,4 +15,6 @@ public interface ExternalCrmPort {
     Optional<CrmCustomer> findByCrmId(String crmId);
 
     List<CrmNote> findNotesByCrmId(String crmId);
+
+    CrmNote addNote(String crmId, String text, String author);
 }

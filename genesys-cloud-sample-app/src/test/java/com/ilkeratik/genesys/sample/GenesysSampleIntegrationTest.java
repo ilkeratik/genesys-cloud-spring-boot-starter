@@ -566,4 +566,32 @@ class GenesysSampleIntegrationTest {
         wireMock.verify(1, com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor(
                 urlPathEqualTo("/api/v2/conversations/conv-5001/tags")));
     }
+
+    @Test
+    void crmNotePersistsLocallyWithoutCallingGenesysAndMalformedJsonReturnsProblemDetail() {
+        ResponseEntity<String> created = restTemplate.postForEntity(
+                "/api/v1/customers/CRM-10482/notes",
+                Map.of("text", "Customer confirmed revised transfer limit.", "author", "Sofia Martins"),
+                String.class
+        );
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(created.getBody()).contains("Customer confirmed revised transfer limit.");
+
+        ResponseEntity<String> profile = restTemplate.getForEntity("/api/v1/customers/CRM-10482", String.class);
+        assertThat(profile.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(profile.getBody()).contains("Customer confirmed revised transfer limit.");
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<String> malformed = restTemplate.exchange(
+                "/api/v1/customers/CRM-10482/notes",
+                HttpMethod.POST,
+                new HttpEntity<>("{bad json", headers),
+                String.class
+        );
+        assertThat(malformed.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(malformed.getHeaders().getContentType().toString()).contains("application/problem+json");
+        assertThat(malformed.getBody()).contains("malformed-request");
+    }
 }

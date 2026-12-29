@@ -84,7 +84,7 @@ public class SandboxExternalCrmAdapter implements ExternalCrmPort {
             )
     );
 
-    private static final Map<String, List<CrmNote>> NOTES = Map.of(
+    private static final java.util.Map<String, List<CrmNote>> SEED_NOTES = Map.of(
             "CRM-10482", List.of(
                     new CrmNote(
                             "crm-n-1",
@@ -130,6 +130,17 @@ public class SandboxExternalCrmAdapter implements ExternalCrmPort {
             )
     );
 
+    private final java.time.Clock clock;
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<CrmNote>> notesByCrmId =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicLong noteSequence = new java.util.concurrent.atomic.AtomicLong(10);
+
+    public SandboxExternalCrmAdapter(java.time.Clock clock) {
+        this.clock = clock;
+        SEED_NOTES.forEach((key, list) ->
+                notesByCrmId.put(key.toUpperCase(Locale.ROOT), new java.util.concurrent.CopyOnWriteArrayList<>(list)));
+    }
+
     @Override
     public List<CrmCustomer> searchCustomers(String query) {
         if (query == null || query.isBlank()) {
@@ -157,11 +168,18 @@ public class SandboxExternalCrmAdapter implements ExternalCrmPort {
         if (crmId == null || crmId.isBlank()) {
             return List.of();
         }
-        return NOTES.entrySet().stream()
-                .filter(e -> e.getKey().equalsIgnoreCase(crmId.trim()))
-                .map(Map.Entry::getValue)
-                .findFirst()
-                .orElse(List.of());
+        List<CrmNote> list = notesByCrmId.get(crmId.trim().toUpperCase(Locale.ROOT));
+        return list == null ? List.of() : List.copyOf(list);
+    }
+
+    @Override
+    public CrmNote addNote(String crmId, String text, String author) {
+        String key = crmId.trim().toUpperCase(Locale.ROOT);
+        String id = "crm-n-" + noteSequence.incrementAndGet();
+        String createdAt = java.time.Instant.now(clock).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+        CrmNote note = new CrmNote(id, crmId.trim(), text.trim(), author, createdAt);
+        notesByCrmId.computeIfAbsent(key, ignored -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(0, note);
+        return note;
     }
 
     private boolean matches(CrmCustomer c, String needle) {

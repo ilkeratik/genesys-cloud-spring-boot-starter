@@ -1,13 +1,15 @@
 # Genesys Cloud Spring Boot Starter
 
-**DDD / Hexagonal multi-module Spring Boot 3.5 & Java 21 repository** demonstrating clean separation of concerns:
+**DDD / Hexagonal multi-module Spring Boot 3.5 & Java 21 repository** separating a reusable transport starter from a bounded-context BFF sample application:
 
-1. **`genesys-cloud-spring-boot-starter`** *(Anti-Corruption Layer / Transport Gateway)* — lean, **non-web, uncached** library JAR handling Genesys protocol concerns only: OAuth 2.0 single-flight caching (`GenesysTokenStore` SPI), 8 domain-split OpenFeign clients on Apache HttpClient 5, `inin-ratelimit-*` tracking & cooldowns, read vs. write Resilience4j orchestration, credential-redacted logging, `GenesysCorrelation` constants, and passive Actuator health probes. **Zero Tomcat, zero Caffeine, zero `CacheManager`.**
-2. **`genesys-cloud-sample-app`** *(DDD Bounded Context / BFF)* — owns business rules, domain ports (`ExternalCrmPort`, `InteractionHistoryPort`, `RoutingDirectoryPort`), EU/GDPR zero-PII-in-Genesys `externalTag` correlation, **application-layer multi-TTL Caffeine caching** (`app.cache.*`, `CachedGenesysDirectory`), inbound HTTP adapters, RFC 9457 `ProblemDetail` advice, correlation filter, CORS, and OpenAPI 3 / Swagger UI.
+1. **`genesys-cloud-spring-boot-starter`** *(Anti-Corruption Layer)* — non-web, uncached library JAR handling Genesys Cloud protocol concerns: OAuth 2.0 single-flight caching (`GenesysTokenStore` SPI), 8 domain-split OpenFeign clients on Apache HttpClient 5, `inin-ratelimit-*` tracking and cooldowns, read vs. write Resilience4j orchestration, fluent analytics query builders, `GenesysInterval`, credential-redacted logging, `GenesysCorrelation` constants, and passive Actuator health probes.
+2. **`genesys-cloud-sample-app`** *(DDD Bounded Context / BFF)* — owns business rules, domain ports (`ExternalCrmPort`, `InteractionHistoryPort`, `RoutingDirectoryPort`), EU/GDPR zero-PII-in-Genesys `externalTag` correlation, **application-layer multi-TTL Caffeine caching** (`app.cache.*`, `CachedGenesysDirectory`), inbound HTTP adapters, RFC 9457 `ProblemDetail` translation, correlation filter, CORS, and OpenAPI 3.1 / Swagger UI.
 
-- **Companion React Agent Dashboard:** [ilkeratik/genesys-contact-history-dashboard](https://github.com/ilkeratik/genesys-contact-history-dashboard) — clean 5-widget drag-and-resize agent desktop backed directly by `/api/v1/customers` and `/api/v1/genesys`.
+- **Companion React Agent Dashboard:** [ilkeratik/genesys-contact-history-dashboard](https://github.com/ilkeratik/genesys-contact-history-dashboard) — customizable 5-widget agent workspace backed by `/api/v1/customers` and `/api/v1/genesys`.
 
-![Genesys Contact History Workspace](docs/screenshots/dashboard-workspace.png)
+![Agent Workspace — Agent Focus](docs/screenshots/dashboard-workspace.png)
+
+![Agent Workspace — Supervisor View](docs/screenshots/dashboard-supervisor.png)
 
 ## DDD / Hexagonal Architecture
 
@@ -26,32 +28,40 @@
 |                                        |                             |
 |  infrastructure/crm     infrastructure/cache   infrastructure/genesys|
 |  - SandboxExternalCrm   - AppCacheConfig (9x)  - InteractionHistory  |
-|    Adapter                - CachedGenesysDir     Adapter (externalTag|
-|                           - CacheAdminService  - RoutingDirectory    |
+|    Adapter (read+write) - CachedGenesysDir     Adapter (externalTag) |
+|                         - CacheAdminService    - RoutingDirectory    |
 |                                                  Adapter (uses cache)|
 +------------------------------------+---------------------------------+
                                      | calls uncached gateways
                                      v
 +----------------------------------------------------------------------+
-|  genesys-cloud-spring-boot-starter  (Pure ACL — No Web / No Cache)   |
+|  genesys-cloud-spring-boot-starter  (Non-Web, Uncached ACL)          |
 |  - 3 @AutoConfiguration classes (Core, Resilience, Actuator)         |
 |  - OAuth 2.0 + GenesysTokenStore SPI (single-flight ReentrantLock)   |
 |  - GenesysResilientExecutor (executeRead vs. executeWrite)           |
 |  - 8 OpenFeign clients + HttpClient 5 + SanitizingFeignLogger        |
-|  - inin-ratelimit-* tracking, bounded pagination, sealed exceptions  |
+|  - Fluent query builders, GenesysInterval, bounded pagination        |
+|  - inin-ratelimit-* tracking, sealed exceptions, URL normalization   |
 +----------------------------------------------------------------------+
 ```
 
-## Why Keep Business Caching & Web MVC Out of the Starter?
+## Module Responsibilities
 
-- **Freshness is a domain policy:** A real-time routing worker cannot accept 2-minute-stale queues or pod-local Caffeine; a contact-history BFF can. Keeping caching in `app.cache.*` lets each consumer choose Caffeine, Redis, or no cache at all.
-- **Non-web consumers work out of the box:** Kafka workers, batch jobs, and CLI tools can depend on `genesys-cloud-spring-boot-starter` without pulling in embedded Tomcat, servlet filters, or `@RestControllerAdvice`.
-- **Protocol safety stays centralized:** OAuth 2.0 token reuse, rate-limit tracking, redacted logging, and write-safe retries (`executeWrite` retries HTTP 429 only) remain in the starter so every consumer gets them automatically.
+- **`genesys-cloud-spring-boot-starter`** provides protocol safety and transport primitives without embedded Tomcat, servlet filters, or Caffeine dependencies, so web apps, Kafka consumers, batch jobs, and CLI tools can reuse it directly.
+- **`genesys-cloud-sample-app`** owns domain models, caching freshness policies (`app.cache.*`), CRM adapters, and HTTP/MVC adapters. `DddArchitectureTest` enforces inward dependency rules on every build.
+- **Swap cache or CRM implementations in the host app:** Replace `SandboxExternalCrmAdapter` (`@Fallback`) with a real `ExternalCrmPort` bean, or swap Caffeine for Redis inside `AppCacheConfig`, without modifying the starter library.
 
-## OpenAPI / Swagger UI (Dev / Ops Tooling)
+## Quick Start (Docker Compose)
 
-Served by `genesys-cloud-sample-app` (`springdoc-openapi-starter-webmvc-ui:2.8.17`):
+Both containers ship with readiness healthchecks; `app` waits until `wiremock` is healthy:
 
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- API base URL: `http://localhost:8080`
+- Readiness probe: `http://localhost:8080/actuator/health/readiness`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - OpenAPI 3.1 JSON: `http://localhost:8080/v3/api-docs`
 
@@ -85,18 +95,36 @@ genesys:
     client-secret: ${GENESYS_CLIENT_SECRET}
 ```
 
-4. Inject any auto-configured **uncached** gateway service (wrap with your own caching layer if needed):
+Trailing slashes on `genesys.api-base-url` and `genesys.auth-base-url` are normalized automatically.
+
+4. Build analytics and queue observation queries with the typed fluent builders and `GenesysInterval`:
+
+```java
+String interval = GenesysInterval.lastDays(30, clock);
+
+ConversationDetailsQueryRequest historyQuery = ConversationDetailsQueryRequest.builder(interval)
+        .externalTag("CRM-10482")   // placed in conversationFilters
+        .mediaType("voice")         // placed in segmentFilters
+        .queueId("q-2002")          // placed in segmentFilters
+        .page(1, 50)
+        .build();
+
+QueueObservationQueryRequest queueQuery =
+        QueueObservationQueryRequest.forQueues(List.of("q-2001", "q-2002"));
+```
+
+5. Inject any auto-configured **uncached** gateway service:
    - `GenesysUsersService` (users, search, presence, routing status, user queues, user skills)
    - `GenesysRoutingService` (queues, `listAllQueues()`, `getQueueByName()`, members, wrap-up codes, EWT, skills)
    - `GenesysOrganizationService` (organization metadata, divisions, `listAllDivisions()`)
-   - `GenesysAnalyticsService` (conversation details query with typed `conversationFilters` — including `externalTag` — and `segmentFilters`, queue observations)
+   - `GenesysAnalyticsService` (conversation details query, queue observations)
    - `GenesysConversationsService` (conversation detail, recording metadata, write-safe `updateParticipantAttributes()` and `updateExternalTag()`)
    - `GenesysArchitectService` (Architect Data Tables & rows)
-   - `GenesysExternalContactsService` (optional — for non-EU orgs permitted to store PII in Genesys)
+   - `GenesysExternalContactsService` (optional — for orgs storing contacts inside Genesys)
 
 ## Sample App Multi-TTL Caching (`app.cache.*`, 9 Regions, `sync = true`)
 
-Configured in `genesys-cloud-sample-app` via `AppCacheConfig` and `CachedGenesysDirectory` (`GenesysRoutingDirectoryAdapter` injects `CachedGenesysDirectory` to prevent Spring AOP self-invocation bypass):
+Configured in `genesys-cloud-sample-app` via `AppCacheConfig` and `CachedGenesysDirectory` (`GenesysRoutingDirectoryAdapter` injects `CachedGenesysDirectory` so every call crosses the Spring AOP `@Cacheable` proxy):
 
 | Cache Name | Default TTL | Max Size | Wrapped Reads |
 | --- | --- | --- | --- |
@@ -112,31 +140,38 @@ Configured in `genesys-cloud-sample-app` via `AppCacheConfig` and `CachedGenesys
 
 ## Sample App Endpoints
 
-### External CRM & `externalTag` History (`/api/v1/customers` — EU Zero-PII-in-Genesys)
+### External CRM & `externalTag` History (`/api/v1/customers`)
 
-- `GET /api/v1/customers?q=` — searches customer profiles via `ExternalCrmPort` (default `SandboxExternalCrmAdapter`)
-- `GET /api/v1/customers/{crmId}` — returns CRM profile and notes without touching Genesys External Contacts
-- `GET /api/v1/customers/{crmId}/history?days=30&mediaType=&queueId=` — queries Genesys Analytics via `conversationFilters.externalTag = crmId` (1–31 day window) and enriches names via `RoutingDirectoryPort`
+- `GET /api/v1/customers?q=` — searches customer profiles via `ExternalCrmPort`
+- `GET /api/v1/customers/{crmId}` — returns CRM profile and notes (zero calls to Genesys External Contacts)
+- `POST /api/v1/customers/{crmId}/notes` — adds a validated CRM note (`201 Created`, persisted via `ExternalCrmPort` only)
+- `GET /api/v1/customers/{crmId}/history?days=30&mediaType=&queueId=` — queries Genesys Analytics via `conversationFilters.externalTag = crmId` (1–31 day window), applies defensive channel/queue normalization, and enriches IDs via `RoutingDirectoryPort`
 
-### Genesys Platform Ops & App Cache Admin (`/api/v1/genesys` — backend/ops tooling)
+### Genesys Operations & Cache Admin (`/api/v1/genesys`)
 
-- **Users:** `GET /users`, `GET /users/{id}`, `POST /users/search`, `GET /users/{id}/presence`, `GET /users/{id}/routing-status`, `GET /users/{id}/queues`, `GET /users/{id}/skills`
-- **Routing:** `GET /queues`, `GET /queues/all`, `GET /queues/by-name?name=...`, `GET /queues/{id}`, `GET /queues/{id}/members`, `GET /queues/{id}/wrapup-codes`, `GET /queues/{id}/ewt`, `GET /skills`, `GET /wrapup-codes`
-- **Org & Ops:** `GET /organization`, `GET /divisions`, `GET /divisions/{id}`, `GET /conversations/{id}`, `GET /conversations/{id}/recordings`, `PATCH /conversations/{id}/participants/{pid}/attributes`, `PUT /conversations/{id}/tags`
-- **Analytics:** `POST /analytics/conversations/query`, `POST /analytics/queues/observations`
-- **Architect:** `GET /datatables`, `GET /datatables/{id}/rows`, `GET /datatables/{id}/rows/{rowId}`
-- **Cache Admin (App):** `GET /cache/stats`, `DELETE /cache`, `DELETE /cache/{cacheName}`
+- `GET /organization`, `GET /divisions`, `GET /divisions/{id}`
+- `GET /users`, `GET /users/{id}`, `/presence`, `/routing-status`, `/queues`, `/skills`
+- `GET /queues`, `GET /queues/all`, `GET /queues/{id}/ewt`, `GET /wrapupcodes`, `GET /routing/skills`
+- `GET /conversations/{id}`, `GET /conversations/{id}/recordings`
+- `PATCH /conversations/{id}/participants/{participantId}/attributes` *(write-safe: retries HTTP 429 only)*
+- `PUT /conversations/{id}/tags` *(sets opaque `externalTag`; retries HTTP 429 only)*
+- `POST /analytics/conversations/query`, `POST /analytics/queues/observations`
+- `GET /datatables`, `GET /datatables/{id}/rows`, `GET /datatables/{id}/rows/{rowId}`
+- `GET /cache/stats`, `DELETE /cache`, `DELETE /cache/{cacheName}`
 
-## Quick Start & Testing
+## Verification
 
 ```bash
-# Local WireMock sandbox (no Genesys credentials required)
-docker compose up --build
-
-# Run starter ACL contract tests (non-web), pure domain use-case unit tests, and WireMock integration tests
 mvn -B verify
 ```
 
+Includes:
+- **Starter unit & contract tests:** non-web `ApplicationContextRunner` verification, `GenesysTokenServiceTest`, `GenesysResilientExecutorTest`, `GenesysPaginationTest`, `SensitiveDataMaskerTest`, `SanitizingFeignLoggerTest`, and `GenesysQueryBuildersTest`.
+- **Sample app tests (16/16):**
+  - `DddArchitectureTest` (2 tests) — enforces pure Java `domain/` and framework-boundary `application/` imports.
+  - `CustomerHistoryUseCaseTest` (3 tests) — pure unit tests with zero Spring or WireMock.
+  - `GenesysSampleIntegrationTest` (11 tests) — full WireMock suite covering `externalTag` filtering, CRM notes persistence without Genesys calls, malformed JSON RFC 9457 `400` responses, caching/eviction, 401/429/503 resilience, and circuit-breaker fast-fail.
+
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
