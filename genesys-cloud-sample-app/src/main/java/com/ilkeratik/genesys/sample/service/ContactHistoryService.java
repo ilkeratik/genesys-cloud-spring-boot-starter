@@ -2,6 +2,7 @@ package com.ilkeratik.genesys.sample.service;
 
 import com.ilkeratik.genesys.error.GenesysNotFoundException;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest;
+import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.ConversationFilter;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.PagingSpec;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.Predicate;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest.SegmentFilter;
@@ -11,14 +12,14 @@ import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.MetricDetail
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.ParticipantDetail;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.SegmentDetail;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse.SessionDetail;
-import com.ilkeratik.genesys.model.GenesysContactNote;
-import com.ilkeratik.genesys.model.GenesysExternalContact;
 import com.ilkeratik.genesys.model.GenesysPage;
 import com.ilkeratik.genesys.model.GenesysQueue;
 import com.ilkeratik.genesys.model.GenesysUser;
 import com.ilkeratik.genesys.model.GenesysWrapupCode;
+import com.ilkeratik.genesys.sample.crm.CrmCustomer;
+import com.ilkeratik.genesys.sample.crm.CrmNote;
+import com.ilkeratik.genesys.sample.crm.ExternalCrmProvider;
 import com.ilkeratik.genesys.service.GenesysAnalyticsService;
-import com.ilkeratik.genesys.service.GenesysExternalContactsService;
 import com.ilkeratik.genesys.service.GenesysRoutingService;
 import com.ilkeratik.genesys.service.GenesysUsersService;
 import java.time.Clock;
@@ -30,67 +31,76 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ContactHistoryService {
 
     private static final int MAX_SYNC_ANALYTICS_DAYS = 31;
 
-    private final GenesysExternalContactsService contactsService;
+    private final ExternalCrmProvider crmProvider;
     private final GenesysAnalyticsService analyticsService;
     private final GenesysRoutingService routingService;
     private final GenesysUsersService usersService;
     private final Clock clock;
 
     public ContactHistoryService(
-            GenesysExternalContactsService contactsService,
+            ExternalCrmProvider crmProvider,
             GenesysAnalyticsService analyticsService,
             GenesysRoutingService routingService,
             GenesysUsersService usersService,
             Clock clock
     ) {
-        this.contactsService = contactsService;
+        this.crmProvider = crmProvider;
         this.analyticsService = analyticsService;
         this.routingService = routingService;
         this.usersService = usersService;
         this.clock = clock;
     }
 
-    public GenesysPage<GenesysExternalContact> searchContacts(int pageNumber, int pageSize, String query) {
-        return contactsService.listContacts(pageNumber, pageSize, query);
+    public List<CrmCustomer> searchCustomers(String query) {
+        return crmProvider.searchCustomers(query);
     }
 
-    public ContactProfileResponse getContactProfile(String contactId) {
-        GenesysExternalContact contact = contactsService.getContact(contactId);
-        GenesysPage<GenesysContactNote> notesPage = contactsService.listContactNotes(contactId, 1, 25);
-        List<GenesysContactNote> notes = notesPage != null && notesPage.entities() != null
-                ? notesPage.entities()
-                : List.of();
-        return new ContactProfileResponse(contact, notes);
+    public CustomerProfileResponse getCustomerProfile(String crmId) {
+        CrmCustomer customer = crmProvider.findByCrmId(crmId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Customer not found in external CRM: " + crmId));
+        List<CrmNote> notes = crmProvider.findNotesByCrmId(customer.crmId());
+        return new CustomerProfileResponse(customer, notes);
     }
 
-    public ContactHistoryResponse getContactHistory(String contactId, int days, String mediaType, String queueId) {
+    public ContactHistoryResponse getCustomerHistory(String crmId, int days, String mediaType, String queueId) {
         int clampedDays = Math.max(1, Math.min(days, MAX_SYNC_ANALYTICS_DAYS));
         Instant end = Instant.now(clock);
         Instant start = end.minus(clampedDays, ChronoUnit.DAYS);
         String interval = start.truncatedTo(ChronoUnit.SECONDS) + "/" + end.truncatedTo(ChronoUnit.SECONDS);
 
-        List<Predicate> predicates = new ArrayList<>();
-        predicates.add(Predicate.dimension("externalContactId", "matches", contactId));
+        // EU/GDPR zero-PII-in-Genesys: correlate via conversation-level externalTag instead of External Contacts.
+        List<ConversationFilter> conversationFilters = List.of(
+                new ConversationFilter("and", List.of(Predicate.dimension("externalTag", "matches", crmId.trim())))
+        );
+
+        List<Predicate> segmentPredicates = new ArrayList<>();
         if (mediaType != null && !mediaType.isBlank()) {
-            predicates.add(Predicate.dimension("mediaType", "matches", mediaType.trim().toLowerCase()));
+            segmentPredicates.add(Predicate.dimension("mediaType", "matches", mediaType.trim().toLowerCase()));
         }
         if (queueId != null && !queueId.isBlank()) {
-            predicates.add(Predicate.dimension("queueId", "matches", queueId.trim()));
+            segmentPredicates.add(Predicate.dimension("queueId", "matches", queueId.trim()));
         }
+        List<SegmentFilter> segmentFilters = segmentPredicates.isEmpty()
+                ? List.of()
+                : List.of(new SegmentFilter("and", segmentPredicates));
 
         ConversationDetailsQueryRequest request = new ConversationDetailsQueryRequest(
                 interval,
                 new PagingSpec(50, 1),
                 "desc",
                 "conversationStart",
-                List.of(new SegmentFilter("and", predicates))
+                conversationFilters,
+                segmentFilters
         );
 
         ConversationDetailsQueryResponse response = analyticsService.queryConversationDetails(request);
@@ -124,7 +134,7 @@ public class ContactHistoryService {
         String lastInteractionAt = interactions.isEmpty() ? null : interactions.getFirst().startTime();
 
         return new ContactHistoryResponse(
-                contactId,
+                crmId.trim(),
                 interval,
                 clampedDays,
                 interactions.size(),
@@ -212,6 +222,7 @@ public class ContactHistoryService {
 
         return new EnrichedInteraction(
                 conv.conversationId(),
+                conv.externalTag(),
                 conv.conversationStart(),
                 conv.conversationEnd(),
                 mediaType,
@@ -276,13 +287,13 @@ public class ContactHistoryService {
         return resolved;
     }
 
-    public record ContactProfileResponse(
-            GenesysExternalContact contact,
-            List<GenesysContactNote> notes
+    public record CustomerProfileResponse(
+            CrmCustomer customer,
+            List<CrmNote> notes
     ) {}
 
     public record ContactHistoryResponse(
-            String contactId,
+            String crmId,
             String interval,
             int windowDays,
             int totalInteractions,
@@ -294,6 +305,7 @@ public class ContactHistoryService {
 
     public record EnrichedInteraction(
             String conversationId,
+            String externalTag,
             String startTime,
             String endTime,
             String mediaType,

@@ -448,7 +448,8 @@ class GenesysSampleIntegrationTest {
         ResponseEntity<String> docs = restTemplate.getForEntity("/v3/api-docs", String.class);
         assertThat(docs.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(docs.getBody()).contains("\"openapi\":\"3.");
-        assertThat(docs.getBody()).contains("/api/v1/genesys/contacts/{contactId}/history");
+        assertThat(docs.getBody()).contains("/api/v1/customers/{crmId}/history");
+        assertThat(docs.getBody()).contains("/api/v1/genesys/conversations/{conversationId}/tags");
 
         ResponseEntity<String> ui = restTemplate.getForEntity("/swagger-ui/index.html", String.class);
         assertThat(ui.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -456,31 +457,7 @@ class GenesysSampleIntegrationTest {
     }
 
     @Test
-    void contactHistoryEnrichesNamesAndCachesLookups() {
-        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("""
-                                {"entities":[{"id":"c-9001","firstName":"Sofia","lastName":"Mendes"}],"pageSize":25,"pageNumber":1,"total":1,"pageCount":1}
-                                """)));
-
-        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts/c-9001"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("""
-                                {"id":"c-9001","firstName":"Sofia","lastName":"Mendes","workEmail":"sofia@example.com"}
-                                """)));
-
-        wireMock.stubFor(get(urlPathEqualTo("/api/v2/externalcontacts/contacts/c-9001/notes"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("""
-                                {"entities":[{"id":"n-1","noteText":"VIP customer"}],"pageSize":25,"pageNumber":1,"total":1,"pageCount":1}
-                                """)));
-
+    void contactHistoryUsesExternalCrmIdAndExternalTagWithCachedLookups() {
         wireMock.stubFor(get(urlPathEqualTo("/api/v2/routing/queues"))
                 .willReturn(aResponse()
                         .withStatus(200)
@@ -514,10 +491,11 @@ class GenesysSampleIntegrationTest {
                                   "totalHits": 1,
                                   "conversations": [{
                                     "conversationId": "conv-5001",
+                                    "externalTag": "CRM-10482",
                                     "conversationStart": "2026-12-29T09:18:00Z",
                                     "originatingDirection": "inbound",
                                     "participants": [
-                                      {"participantId":"p1","purpose":"customer","externalContactId":"c-9001","sessions":[{"mediaType":"voice","direction":"inbound"}]},
+                                      {"participantId":"p1","purpose":"customer","participantName":"Customer","sessions":[{"mediaType":"voice","direction":"inbound"}]},
                                       {"participantId":"p2","purpose":"agent","userId":"u-1001","sessions":[{"mediaType":"voice","direction":"inbound","segments":[{"segmentType":"wrapup","queueId":"q-2002","wrapUpCode":"wu-1","wrapUpNote":"Done"}],"metrics":[{"name":"tHandle","value":390000}]}]}
                                     ]
                                   }]
@@ -532,22 +510,42 @@ class GenesysSampleIntegrationTest {
                                 [{"id":"rec-1","conversationId":"conv-5001","media":"audio","fileState":"AVAILABLE"}]
                                 """)));
 
-        assertThat(restTemplate.getForEntity("/api/v1/genesys/contacts", String.class).getBody())
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlPathEqualTo("/api/v2/conversations/conv-5001/tags"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {"status":"updated"}
+                                """)));
+
+        // Customer profiles and notes come from ExternalCrmProvider (not Genesys External Contacts)
+        assertThat(restTemplate.getForEntity("/api/v1/customers", String.class).getBody())
+                .contains("CRM-10482")
                 .contains("Sofia");
-        assertThat(restTemplate.getForEntity("/api/v1/genesys/contacts/c-9001", String.class).getBody())
-                .contains("VIP customer");
+        assertThat(restTemplate.getForEntity("/api/v1/customers/CRM-10482", String.class).getBody())
+                .contains("SEPA limit upgrade");
 
         ResponseEntity<String> firstHistory = restTemplate.getForEntity(
-                "/api/v1/genesys/contacts/c-9001/history?days=30", String.class);
+                "/api/v1/customers/CRM-10482/history?days=30", String.class);
         assertThat(firstHistory.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(firstHistory.getBody())
+                .contains("CRM-10482")
                 .contains("VIP_Enterprise_Voice")
                 .contains("Sofia Martins")
                 .contains("Resolved — First Contact")
                 .contains("390000");
 
+        // Verify analytics query uses conversationFilters.externalTag (not externalContactId)
+        wireMock.verify(postRequestedFor(urlPathEqualTo("/api/v2/analytics/conversations/details/query"))
+                .withRequestBody(com.github.tomakehurst.wiremock.client.WireMock.containing("conversationFilters"))
+                .withRequestBody(com.github.tomakehurst.wiremock.client.WireMock.containing("externalTag"))
+                .withRequestBody(com.github.tomakehurst.wiremock.client.WireMock.containing("CRM-10482")));
+
+        // Zero calls to Genesys External Contacts (EU/GDPR zero-PII-in-Genesys)
+        wireMock.verify(0, getRequestedFor(urlPathEqualTo("/api/v2/externalcontacts/contacts")));
+
         // Second history call reuses cached queues, wrap-up codes, and agent profile
-        restTemplate.getForEntity("/api/v1/genesys/contacts/c-9001/history?days=30", String.class);
+        restTemplate.getForEntity("/api/v1/customers/CRM-10482/history?days=30", String.class);
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/routing/queues")));
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/routing/wrapupcodes")));
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/users/u-1001")));
@@ -556,5 +554,16 @@ class GenesysSampleIntegrationTest {
                 "/api/v1/genesys/conversations/conv-5001/recordings", String.class);
         assertThat(recordings.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(recordings.getBody()).contains("rec-1").contains("AVAILABLE");
+
+        // Tag write endpoint sets externalTag cleanly
+        ResponseEntity<String> tagResp = restTemplate.exchange(
+                "/api/v1/genesys/conversations/conv-5001/tags",
+                HttpMethod.PUT,
+                new HttpEntity<>(new com.ilkeratik.genesys.model.ExternalTagRequest("CRM-10482")),
+                String.class
+        );
+        assertThat(tagResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        wireMock.verify(1, com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor(
+                urlPathEqualTo("/api/v2/conversations/conv-5001/tags")));
     }
 }

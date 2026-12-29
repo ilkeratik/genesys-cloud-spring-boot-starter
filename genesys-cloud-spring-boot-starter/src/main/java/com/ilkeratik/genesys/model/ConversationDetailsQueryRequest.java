@@ -14,20 +14,34 @@ public record ConversationDetailsQueryRequest(
         @Valid PagingSpec paging,
         String order,
         String orderBy,
+        @Valid List<ConversationFilter> conversationFilters,
         @Valid List<SegmentFilter> segmentFilters
 ) {
     public ConversationDetailsQueryRequest(String interval, PagingSpec paging, String order, String orderBy) {
-        this(interval, paging, order, orderBy, List.of());
+        this(interval, paging, order, orderBy, List.of(), List.of());
+    }
+
+    public ConversationDetailsQueryRequest(
+            String interval,
+            PagingSpec paging,
+            String order,
+            String orderBy,
+            List<SegmentFilter> segmentFilters
+    ) {
+        this(interval, paging, order, orderBy, List.of(), segmentFilters);
     }
 
     public ConversationDetailsQueryRequest {
         paging = paging == null ? new PagingSpec(25, 1) : paging;
         order = (order == null || order.isBlank()) ? "desc" : order;
         orderBy = (orderBy == null || orderBy.isBlank()) ? "conversationStart" : orderBy;
+        conversationFilters = conversationFilters == null ? List.of() : List.copyOf(conversationFilters);
         segmentFilters = segmentFilters == null ? List.of() : List.copyOf(segmentFilters);
     }
 
     public record PagingSpec(@Min(1) @Max(100) int pageSize, @Min(1) int pageNumber) {}
+
+    public record ConversationFilter(String type, @Valid List<Predicate> predicates) {}
 
     public record SegmentFilter(String type, @Valid List<Predicate> predicates) {}
 

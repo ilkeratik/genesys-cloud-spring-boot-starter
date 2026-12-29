@@ -8,19 +8,21 @@
         "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-conv-5001" },
         "jsonBody": {
           "id": "conv-5001",
+          "externalTag": "CRM-10482",
           "startTime": "2026-12-29T09:18:00Z",
           "endTime": "2026-12-29T09:26:45Z",
           "address": "tel:+351210498821",
           "participants": [
             {
               "id": "p-cust-5001",
-              "name": "Sofia Mendes",
+              "name": "Customer",
               "purpose": "customer",
               "queueId": "q-2002",
               "attributes": {
+                "crmId": "CRM-10482",
                 "crmCaseId": "CRM-48219",
                 "tier": "Platinum",
-                "intent": "sepa_limit_increase",
+                "intent": "SEPA Limit Increase",
                 "verified": "true",
                 "preferredLanguage": "en-GB"
               }
@@ -48,19 +50,21 @@
         "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-conv-generic" },
         "jsonBody": {
           "id": "{{request.pathSegments.[3]}}",
+          "externalTag": "CRM-10482",
           "startTime": "2026-12-25T14:05:00Z",
           "endTime": "2026-12-25T14:16:10Z",
           "address": "portal.acme-enterprise.eu",
           "participants": [
             {
               "id": "p-cust-default",
-              "name": "External Customer",
+              "name": "Customer",
               "purpose": "customer",
               "queueId": "q-2003",
               "attributes": {
+                "crmId": "CRM-10482",
                 "crmCaseId": "CRM-47902",
                 "tier": "Gold",
-                "intent": "billing_inquiry",
+                "intent": "Billing Inquiry",
                 "verified": "true"
               }
             },
@@ -112,6 +116,20 @@
         "jsonBody": {
           "status": "updated",
           "note": "Participant attributes accepted (sandbox mock)"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "urlPathPattern": "/api/v2/conversations/[^/]+/tags"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-tags-put-200" },
+        "jsonBody": {
+          "status": "updated",
+          "note": "External tag accepted (sandbox mock)"
         }
       }
     }

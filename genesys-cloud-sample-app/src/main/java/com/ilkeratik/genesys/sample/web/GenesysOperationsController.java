@@ -4,6 +4,7 @@ import com.ilkeratik.genesys.cache.GenesysCacheAdminService;
 import com.ilkeratik.genesys.cache.GenesysCacheStats;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse;
+import com.ilkeratik.genesys.model.ExternalTagRequest;
 import com.ilkeratik.genesys.model.GenesysConversation;
 import com.ilkeratik.genesys.model.GenesysDataTable;
 import com.ilkeratik.genesys.model.GenesysDivision;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -104,6 +106,15 @@ public class GenesysOperationsController {
             @Valid @RequestBody ParticipantAttributesRequest request
     ) {
         return conversationsService.updateParticipantAttributes(conversationId, participantId, request);
+    }
+
+    @PutMapping("/conversations/{conversationId}/tags")
+    @Operation(summary = "Set conversation externalTag (e.g. opaque External CRM ID, write-safe: retries 429 only)")
+    public Map<String, Object> updateExternalTag(
+            @PathVariable @NotBlank String conversationId,
+            @Valid @RequestBody ExternalTagRequest request
+    ) {
+        return conversationsService.updateExternalTag(conversationId, request);
     }
 
     @PostMapping("/analytics/conversations/query")

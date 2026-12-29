@@ -1,6 +1,7 @@
 package com.ilkeratik.genesys.service;
 
 import com.ilkeratik.genesys.client.GenesysConversationsClient;
+import com.ilkeratik.genesys.model.ExternalTagRequest;
 import com.ilkeratik.genesys.model.GenesysConversation;
 import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
@@ -38,5 +39,13 @@ public class GenesysConversationsService {
     ) {
         return executor.executeWrite(
                 () -> conversationsClient.updateParticipantAttributes(conversationId, participantId, request));
+    }
+
+    /**
+     * Sets the conversation-level {@code externalTag} (e.g. an opaque External CRM ID) so EU orgs
+     * can correlate Genesys interactions without storing PII inside Genesys Cloud.
+     */
+    public Map<String, Object> updateExternalTag(String conversationId, ExternalTagRequest request) {
+        return executor.executeWrite(() -> conversationsClient.updateExternalTag(conversationId, request));
     }
 }

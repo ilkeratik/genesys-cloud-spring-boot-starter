@@ -10,6 +10,7 @@ public record GenesysConversation(
         String startTime,
         String endTime,
         String address,
+        String externalTag,
         List<Participant> participants
 ) {
     @JsonIgnoreProperties(ignoreUnknown = true)

@@ -19,8 +19,9 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .description("""
                                 Sample REST API powered by genesys-cloud-spring-boot-starter. \
-                                Exposes cached routing/user lookups, External Contacts 360° profiles, \
-                                enriched 31-day contact history, recordings metadata, and Caffeine cache telemetry. \
+                                Exposes External CRM profile lookups paired with Genesys Cloud externalTag \
+                                31-day interaction history (EU/GDPR zero-PII-in-Genesys pattern), cached routing/user lookups, \
+                                recordings metadata, and Caffeine cache telemetry. \
                                 Companion UI: https://github.com/ilkeratik/genesys-contact-history-dashboard""")
                         .license(new License().name("MIT").url("https://opensource.org/licenses/MIT")))
                 .servers(List.of(new Server().url("http://localhost:8080").description("Local / WireMock Sandbox")));

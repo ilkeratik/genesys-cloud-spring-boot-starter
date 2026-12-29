@@ -20,7 +20,7 @@ The sample app includes `springdoc-openapi-starter-webmvc-ui:2.8.17` with annota
 | Module | Artifact | Purpose |
 | --- | --- | --- |
 | `genesys-cloud-spring-boot-starter` | `com.ilkeratik:genesys-cloud-spring-boot-starter` | Reusable **auto-configured library JAR** (not fat-jar repackaged) with `AutoConfiguration.imports` and generated `META-INF/spring-configuration-metadata.json`. |
-| `genesys-cloud-sample-app` | `com.ilkeratik:genesys-cloud-sample-app` | Thin runnable Spring Boot 3.5 service (`@SpringBootApplication` only) with REST controllers, Contact History BFF enrichment, OpenAPI 3 docs, CORS config, and WireMock integration tests. |
+| `genesys-cloud-sample-app` | `com.ilkeratik:genesys-cloud-sample-app` | Thin runnable Spring Boot 3.5 service (`@SpringBootApplication` only) with REST controllers, External CRM SPI (`ExternalCrmProvider`), `externalTag`-based Contact History BFF enrichment, OpenAPI 3 docs, CORS config, and WireMock integration tests. |
 
 ## Using the Starter in Another Spring Boot App
 
@@ -54,10 +54,10 @@ genesys:
    - `GenesysUsersService` (users, search, presence, routing status, user queues, user skills)
    - `GenesysRoutingService` (queues, `listAllQueues()`, `getQueueByName()`, members, wrap-up codes, EWT, skills)
    - `GenesysOrganizationService` (organization metadata, divisions, `listAllDivisions()`)
-   - `GenesysAnalyticsService` (conversation details query with typed `segmentFilters`, micro-cached queue observations)
-   - `GenesysConversationsService` (conversation detail, recording metadata, write-safe `updateParticipantAttributes()`)
+   - `GenesysAnalyticsService` (conversation details query with typed `conversationFilters` — including `externalTag` — and `segmentFilters`, micro-cached queue observations)
+   - `GenesysConversationsService` (conversation detail, recording metadata, write-safe `updateParticipantAttributes()` and `updateExternalTag()`)
    - `GenesysArchitectService` (Architect Data Tables & rows)
-   - `GenesysExternalContactsService` (search/list External Contacts, profile, notes)
+   - `GenesysExternalContactsService` (optional — kept in starter library for non-EU orgs allowed to store PII in Genesys)
    - `GenesysCacheAdminService` (evict all/cache/key + live Caffeine hit/miss/size stats)
 
 ## Multi-TTL Caching Strategy (10 Regions, `sync = true`)
@@ -70,17 +70,24 @@ genesys:
 | `genesys-queues` | `PT5M` | 1,000 | Queues list, `listAllQueues()`, by ID/name, queue wrap-up codes |
 | `genesys-datatables` | `PT5M` | 1,000 | Architect Data Tables & rows |
 | `genesys-users` | `PT2M` | 2,000 | Users list/by ID, user queues, user skills |
-| `genesys-contacts` | `PT2M` | 2,000 | External Contacts search, profile, CRM notes |
+| `genesys-contacts` | `PT2M` | 2,000 | External Contacts search, profile, CRM notes (optional starter client) |
 | `genesys-queue-members` | `PT1M` | 1,000 | Queue members |
 | `genesys-user-presence` | `PT15S` | 2,000 | User presence & ACD routing status |
 | `genesys-live-metrics` | `PT10S` | 500 | Queue EWT & queue observations |
 
-## Sample App Endpoints (`/api/v1/genesys`)
+## Sample App Endpoints
 
-- **Contacts & History:** `GET /contacts?q=`, `GET /contacts/{id}`, `GET /contacts/{id}/history?days=30&mediaType=&queueId=` (enriches `queueId`, `userId`, `wrapUpCode` via cached starter lookups; enforces 31-day sync Analytics window)
+### External CRM & `externalTag` History (`/api/v1/customers` — EU Zero-PII-in-Genesys)
+
+- `GET /api/v1/customers?q=` — searches customer profiles in `ExternalCrmProvider` (default `SandboxExternalCrmProvider`)
+- `GET /api/v1/customers/{crmId}` — returns CRM profile and notes without touching Genesys External Contacts
+- `GET /api/v1/customers/{crmId}/history?days=30&mediaType=&queueId=` — queries Genesys Analytics via `conversationFilters.externalTag = crmId` (1–31 day window) and enriches `queueId`, `userId`, and `wrapUpCode` via cached starter lookups
+
+### Genesys Platform Ops & Telemetry (`/api/v1/genesys` — backend/ops tooling)
+
 - **Users:** `GET /users`, `GET /users/{id}`, `POST /users/search`, `GET /users/{id}/presence`, `GET /users/{id}/routing-status`, `GET /users/{id}/queues`, `GET /users/{id}/skills`
 - **Routing:** `GET /queues`, `GET /queues/all`, `GET /queues/by-name?name=...`, `GET /queues/{id}`, `GET /queues/{id}/members`, `GET /queues/{id}/wrapup-codes`, `GET /queues/{id}/ewt`, `GET /skills`, `GET /wrapup-codes`
-- **Org & Ops:** `GET /organization`, `GET /divisions`, `GET /divisions/{id}`, `GET /conversations/{id}`, `GET /conversations/{id}/recordings`, `PATCH /conversations/{id}/participants/{pid}/attributes`
+- **Org & Ops:** `GET /organization`, `GET /divisions`, `GET /divisions/{id}`, `GET /conversations/{id}`, `GET /conversations/{id}/recordings`, `PATCH /conversations/{id}/participants/{pid}/attributes`, `PUT /conversations/{id}/tags`
 - **Analytics:** `POST /analytics/conversations/query`, `POST /analytics/queues/observations`
 - **Architect:** `GET /datatables`, `GET /datatables/{id}/rows`, `GET /datatables/{id}/rows/{rowId}`
 - **Cache Admin:** `GET /cache/stats`, `DELETE /cache`, `DELETE /cache/{cacheName}`

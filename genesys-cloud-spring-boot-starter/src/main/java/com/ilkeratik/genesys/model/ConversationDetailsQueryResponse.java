@@ -14,6 +14,7 @@ public record ConversationDetailsQueryResponse(
             String conversationStart,
             String conversationEnd,
             String originatingDirection,
+            String externalTag,
             List<String> divisionIds,
             List<ParticipantDetail> participants
     ) {}
