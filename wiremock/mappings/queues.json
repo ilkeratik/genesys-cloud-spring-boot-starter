@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/routing/queues"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-queues-corr-001",
+      "inin-ratelimit-count": "13",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "47"
+    },
+    "jsonBody": {
+      "entities": [
+        {
+          "id": "q-2001",
+          "name": "Retail_EN_Support",
+          "description": "Primary English retail banking queue",
+          "memberCount": 18,
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/routing/queues/q-2001"
+        }
+      ],
+      "pageSize": 25,
+      "pageNumber": 1,
+      "total": 1,
+      "pageCount": 1
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/oauth/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-oauth-corr-001"
+    },
+    "jsonBody": {
+      "access_token": "sandbox-demo-bearer-token-do-not-use-in-prod",
+      "token_type": "bearer",
+      "expires_in": 86400
+    }
+  }
+}

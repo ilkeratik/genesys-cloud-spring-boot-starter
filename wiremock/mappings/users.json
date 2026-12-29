@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/users"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-users-corr-001",
+      "inin-ratelimit-count": "12",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "48"
+    },
+    "jsonBody": {
+      "entities": [
+        {
+          "id": "u-1001",
+          "name": "Sofia Martins",
+          "email": "sofia.martins@example.com",
+          "username": "sofia.martins@example.com",
+          "department": "Customer Support",
+          "title": "Senior Specialist",
+          "state": "active",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true },
+          "selfUri": "/api/v2/users/u-1001"
+        }
+      ],
+      "pageSize": 25,
+      "pageNumber": 1,
+      "total": 1,
+      "pageCount": 1
+    }
+  }
+}

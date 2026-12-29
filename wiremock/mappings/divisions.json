@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/authorization/divisions"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-divisions-corr-001",
+      "inin-ratelimit-count": "14",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "46"
+    },
+    "jsonBody": {
+      "entities": [
+        {
+          "id": "d-home",
+          "name": "Home",
+          "description": "Default organization division",
+          "homeDivision": true,
+          "selfUri": "/api/v2/authorization/divisions/d-home"
+        }
+      ],
+      "pageSize": 25,
+      "pageNumber": 1,
+      "total": 1,
+      "pageCount": 1
+    }
+  }
+}

@@ -1,0 +1,22 @@
+services:
+  wiremock:
+    image: wiremock/wiremock:3.13.1
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    command: ["--global-response-templating"]
+
+  app:
+    build: .
+    depends_on:
+      - wiremock
+    ports:
+      - "8080:8080"
+    environment:
+      GENESYS_REGION: mypurecloud.ie
+      GENESYS_API_BASE_URL: http://wiremock:8080
+      GENESYS_AUTH_BASE_URL: http://wiremock:8080
+      GENESYS_CLIENT_ID: sandbox-client-id
+      GENESYS_CLIENT_SECRET: sandbox-client-secret
+      FEIGN_LOG_LEVEL: DEBUG
