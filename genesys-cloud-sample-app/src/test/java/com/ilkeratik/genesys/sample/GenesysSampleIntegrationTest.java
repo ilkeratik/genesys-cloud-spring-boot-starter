@@ -550,10 +550,36 @@ class GenesysSampleIntegrationTest {
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/routing/wrapupcodes")));
         wireMock.verify(1, getRequestedFor(urlPathEqualTo("/api/v2/users/u-1001")));
 
+        wireMock.stubFor(get(urlPathEqualTo("/api/v2/conversations/conv-5001/summaries"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "sessionSummaries": [{
+                                    "id": "sum-5001",
+                                    "status": "Completed",
+                                    "confidence": 0.94,
+                                    "text": "Customer requested a temporary SEPA limit increase; agent verified MFA and applied the change.",
+                                    "predictedReason": {"text": "SEPA limit increase", "confidence": 0.96},
+                                    "predictedResolution": {"text": "Limit updated after MFA verification", "confidence": 0.93},
+                                    "predictedWrapupCodes": [{"id": "wu-1", "name": "Resolved - First Contact", "confidence": 0.92}]
+                                  }]
+                                }
+                                """)));
+
         ResponseEntity<String> recordings = restTemplate.getForEntity(
                 "/api/v1/genesys/conversations/conv-5001/recordings", String.class);
         assertThat(recordings.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(recordings.getBody()).contains("rec-1").contains("AVAILABLE");
+
+        ResponseEntity<String> summaries = restTemplate.getForEntity(
+                "/api/v1/genesys/conversations/conv-5001/summaries", String.class);
+        assertThat(summaries.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(summaries.getBody())
+                .contains("sum-5001")
+                .contains("SEPA limit increase")
+                .contains("Resolved - First Contact");
 
         // Tag write endpoint sets externalTag cleanly
         ResponseEntity<String> tagResp = restTemplate.exchange(

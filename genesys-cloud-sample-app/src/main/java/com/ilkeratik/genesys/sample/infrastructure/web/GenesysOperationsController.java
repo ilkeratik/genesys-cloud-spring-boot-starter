@@ -4,6 +4,7 @@ import com.ilkeratik.genesys.model.ConversationDetailsQueryRequest;
 import com.ilkeratik.genesys.model.ConversationDetailsQueryResponse;
 import com.ilkeratik.genesys.model.ExternalTagRequest;
 import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.GenesysConversationSummaries;
 import com.ilkeratik.genesys.model.GenesysDataTable;
 import com.ilkeratik.genesys.model.GenesysDivision;
 import com.ilkeratik.genesys.model.GenesysOrganization;
@@ -92,6 +93,14 @@ public class GenesysOperationsController {
     @Operation(summary = "List recording metadata for a conversation")
     public List<GenesysRecording> getConversationRecordings(@PathVariable @NotBlank String conversationId) {
         return conversationsService.getRecordings(conversationId);
+    }
+
+    @GetMapping("/conversations/{conversationId}/summaries")
+    @Operation(summary = "Get Agent Copilot / Virtual Agent conversation summaries")
+    public GenesysConversationSummaries getConversationSummaries(
+            @PathVariable @NotBlank String conversationId
+    ) {
+        return conversationsService.getSummaries(conversationId);
     }
 
     @PatchMapping("/conversations/{conversationId}/participants/{participantId}/attributes")

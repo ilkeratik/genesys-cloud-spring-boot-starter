@@ -2,6 +2,7 @@ package com.ilkeratik.genesys.client;
 
 import com.ilkeratik.genesys.model.ExternalTagRequest;
 import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.GenesysConversationSummaries;
 import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
 import java.util.List;
@@ -27,6 +28,9 @@ public interface GenesysConversationsClient {
 
     @GetMapping(value = "/api/v2/conversations/{conversationId}/recordings", produces = MediaType.APPLICATION_JSON_VALUE)
     List<GenesysRecording> getRecordings(@PathVariable("conversationId") String conversationId);
+
+    @GetMapping(value = "/api/v2/conversations/{conversationId}/summaries", produces = MediaType.APPLICATION_JSON_VALUE)
+    GenesysConversationSummaries getSummaries(@PathVariable("conversationId") String conversationId);
 
     @PatchMapping(
             value = "/api/v2/conversations/{conversationId}/participants/{participantId}/attributes",

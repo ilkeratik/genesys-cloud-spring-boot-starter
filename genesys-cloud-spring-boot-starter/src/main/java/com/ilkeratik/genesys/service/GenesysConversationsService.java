@@ -3,6 +3,7 @@ package com.ilkeratik.genesys.service;
 import com.ilkeratik.genesys.client.GenesysConversationsClient;
 import com.ilkeratik.genesys.model.ExternalTagRequest;
 import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.GenesysConversationSummaries;
 import com.ilkeratik.genesys.model.GenesysRecording;
 import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
 import java.util.List;
@@ -27,6 +28,10 @@ public class GenesysConversationsService {
 
     public List<GenesysRecording> getRecordings(String conversationId) {
         return executor.executeRead(() -> conversationsClient.getRecordings(conversationId));
+    }
+
+    public GenesysConversationSummaries getSummaries(String conversationId) {
+        return executor.executeRead(() -> conversationsClient.getSummaries(conversationId));
     }
 
     /**

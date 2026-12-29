@@ -120,6 +120,78 @@
       }
     },
     {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5001/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5001" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5001",
+              "status": "Completed",
+              "mediaType": "call",
+              "communicationId": "comm-5001",
+              "confidence": 0.94,
+              "dateCreated": "2026-12-29T09:26:50Z",
+              "dateModified": "2026-12-29T09:26:50Z",
+              "text": "Customer requested a temporary SEPA instant transfer limit increase for an upcoming supplier settlement. Agent completed MFA verification, confirmed account eligibility, and applied the 7-day limit adjustment with immediate confirmation.",
+              "predictedReason": {
+                "text": "SEPA transfer limit increase request",
+                "confidence": 0.96
+              },
+              "predictedResolution": {
+                "text": "Limit increased after MFA verification; confirmation sent to customer",
+                "confidence": 0.93
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-1", "name": "Resolved - First Contact", "confidence": 0.92 },
+                { "id": "wu-4", "name": "Account Limit Updated", "confidence": 0.87 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 5,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/v2/conversations/[^/]+/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-generic" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-generic",
+              "status": "Completed",
+              "mediaType": "message",
+              "confidence": 0.89,
+              "dateCreated": "2026-12-25T14:16:20Z",
+              "dateModified": "2026-12-25T14:16:20Z",
+              "text": "Customer inquired about recent billing statement charges and requested an itemized copy. Agent verified account status, explained the cycle adjustment, and shared the breakdown.",
+              "predictedReason": {
+                "text": "Billing statement inquiry",
+                "confidence": 0.91
+              },
+              "predictedResolution": {
+                "text": "Statement charges clarified and copy provided",
+                "confidence": 0.88
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-2", "name": "Billing Clarification", "confidence": 0.89 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "request": {
         "method": "PUT",
         "urlPathPattern": "/api/v2/conversations/[^/]+/tags"
