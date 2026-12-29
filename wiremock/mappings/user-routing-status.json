@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/v2/users/[^/]+/routingstatus"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-rstatus-corr-001",
+      "inin-ratelimit-count": "17",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "43"
+    },
+    "jsonBody": {
+      "userId": "u-1001",
+      "status": "IDLE",
+      "startTime": "2026-12-29T10:00:00.000Z"
+    }
+  }
+}

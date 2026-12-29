@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/v2/routing/queues/[^/]+/estimatedwaittime"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-ewt-corr-001",
+      "inin-ratelimit-count": "16",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "44"
+    },
+    "jsonBody": {
+      "estimatedWaitTimeSeconds": 42,
+      "mediaType": "call"
+    }
+  }
+}

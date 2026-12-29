@@ -1,0 +1,36 @@
+package com.ilkeratik.genesys.service;
+
+import com.ilkeratik.genesys.client.GenesysConversationsClient;
+import com.ilkeratik.genesys.model.GenesysConversation;
+import com.ilkeratik.genesys.model.ParticipantAttributesRequest;
+import java.util.Map;
+
+public class GenesysConversationsService {
+
+    private final GenesysConversationsClient conversationsClient;
+    private final GenesysResilientExecutor executor;
+
+    public GenesysConversationsService(
+            GenesysConversationsClient conversationsClient,
+            GenesysResilientExecutor executor
+    ) {
+        this.conversationsClient = conversationsClient;
+        this.executor = executor;
+    }
+
+    public GenesysConversation getConversation(String conversationId) {
+        return executor.executeRead(() -> conversationsClient.getConversation(conversationId));
+    }
+
+    /**
+     * Uses {@link GenesysResilientExecutor#executeWrite} so HTTP 5xx/timeouts are never blindly retried.
+     */
+    public Map<String, Object> updateParticipantAttributes(
+            String conversationId,
+            String participantId,
+            ParticipantAttributesRequest request
+    ) {
+        return executor.executeWrite(
+                () -> conversationsClient.updateParticipantAttributes(conversationId, participantId, request));
+    }
+}

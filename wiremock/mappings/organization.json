@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/organizations/me"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-org-corr-001",
+      "inin-ratelimit-count": "15",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "45"
+    },
+    "jsonBody": {
+      "id": "org-001",
+      "name": "Example Contact Center",
+      "defaultLanguage": "en-us",
+      "defaultCountryCode": "PT",
+      "domain": "mypurecloud.ie",
+      "state": "active",
+      "productPlatform": "GenesysCloud"
+    }
+  }
+}

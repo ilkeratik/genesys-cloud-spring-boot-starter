@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v2/flows/datatables"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ININ-Correlation-Id": "wm-dt-corr-001",
+      "inin-ratelimit-count": "18",
+      "inin-ratelimit-allowed": "1000",
+      "inin-ratelimit-reset": "42"
+    },
+    "jsonBody": {
+      "entities": [
+        {
+          "id": "dt-001",
+          "name": "BusinessHours_EU",
+          "description": "Opening hours lookup used by Architect flows",
+          "division": { "id": "d-home", "name": "Home", "homeDivision": true }
+        }
+      ],
+      "pageSize": 25,
+      "pageNumber": 1,
+      "total": 1,
+      "pageCount": 1
+    }
+  }
+}
