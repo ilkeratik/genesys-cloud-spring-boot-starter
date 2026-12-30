@@ -4,6 +4,10 @@ app:
   sandbox:
     wiremock-port: ${WIREMOCK_PORT:9090}
     wiremock-root: ${WIREMOCK_ROOT:/app/wiremock}
+  quota:
+    enabled: ${APP_QUOTA_ENABLED:true}
+    max-requests-per-ip-per-minute: ${APP_QUOTA_PER_IP_PER_MIN:120}
+    max-requests-per-day: ${APP_QUOTA_PER_DAY:5000}
 
 genesys:
   api-base-url: http://127.0.0.1:${app.sandbox.wiremock-port:9090}
