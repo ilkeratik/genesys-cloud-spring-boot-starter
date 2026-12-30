@@ -148,8 +148,267 @@
                 "confidence": 0.93
               },
               "predictedWrapupCodes": [
-                { "id": "wu-1", "name": "Resolved - First Contact", "confidence": 0.92 },
+                { "id": "wu-1", "name": "Resolved — First Contact", "confidence": 0.92 },
                 { "id": "wu-4", "name": "Account Limit Updated", "confidence": 0.87 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5002/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5002" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5002",
+              "status": "Completed",
+              "mediaType": "chat",
+              "communicationId": "comm-5002",
+              "confidence": 0.91,
+              "dateCreated": "2026-12-25T14:16:18Z",
+              "dateModified": "2026-12-25T14:16:18Z",
+              "text": "Customer reached out via Billing Digital Chat to reconcile Q4 invoice line items and attach a new purchase order reference. Agent verified the account, provided an itemized breakdown, and updated the PO reference for the next billing cycle.",
+              "predictedReason": {
+                "text": "Q4 invoice breakdown and PO reference update",
+                "confidence": 0.93
+              },
+              "predictedResolution": {
+                "text": "Itemized invoice breakdown shared and PO reference recorded",
+                "confidence": 0.90
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-2", "name": "Billing Clarification", "confidence": 0.91 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5003/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5003" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5003",
+              "status": "Completed",
+              "mediaType": "email",
+              "communicationId": "comm-5003",
+              "confidence": 0.95,
+              "dateCreated": "2026-12-18T10:44:30Z",
+              "dateModified": "2026-12-18T10:46:12Z",
+              "text": "Customer emailed regarding an upcoming SSO certificate rotation window.",
+              "editedSummary": {
+                "id": "edit-5003",
+                "text": "Enterprise customer requested a coordinated zero-downtime window for SAML SSO signing certificate rotation. Escalated to Contact Center Ops with dual-certificate overlap scheduled for Saturday 02:00 UTC.",
+                "dateModified": "2026-12-18T10:46:12Z"
+              },
+              "predictedReason": {
+                "text": "SSO signing certificate rotation scheduling",
+                "confidence": 0.95
+              },
+              "predictedResolution": {
+                "text": "Escalated to Ops for zero-downtime certificate overlap window",
+                "confidence": 0.92
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-3", "name": "Escalated — Tier 2 Ops", "confidence": 0.94 },
+                { "id": "wu-4", "name": "Security & Compliance", "confidence": 0.81 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5004/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5004" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5004",
+              "status": "Completed",
+              "mediaType": "message",
+              "communicationId": "comm-5004",
+              "confidence": 0.92,
+              "dateCreated": "2026-12-11T17:19:10Z",
+              "dateModified": "2026-12-11T17:19:10Z",
+              "text": "Outbound proactive maintenance notification sent via WhatsApp regarding scheduled EU gateway failover testing. Customer acknowledged receipt with no impact expected.",
+              "predictedReason": {
+                "text": "Proactive maintenance window notification",
+                "confidence": 0.94
+              },
+              "predictedResolution": {
+                "text": "Customer acknowledged scheduled maintenance window",
+                "confidence": 0.91
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-4", "name": "Notification Acknowledged", "confidence": 0.90 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5005/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5005" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5005",
+              "status": "Completed",
+              "mediaType": "chat",
+              "communicationId": "comm-5005",
+              "confidence": 0.93,
+              "dateCreated": "2026-12-28T15:19:45Z",
+              "dateModified": "2026-12-28T15:19:45Z",
+              "text": "Customer requested a re-issued Q4 invoice PDF with updated VAT registration details. Agent verified billing permissions and dispatched the corrected PDF.",
+              "predictedReason": {
+                "text": "Q4 invoice PDF re-issue with updated VAT ID",
+                "confidence": 0.95
+              },
+              "predictedResolution": {
+                "text": "Corrected invoice PDF re-issued to billing contact",
+                "confidence": 0.92
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-2", "name": "Billing Clarification", "confidence": 0.93 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5006/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5006" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5006",
+              "status": "Completed",
+              "mediaType": "call",
+              "communicationId": "comm-5006",
+              "confidence": 0.96,
+              "dateCreated": "2026-12-19T11:09:16Z",
+              "dateModified": "2026-12-19T11:09:16Z",
+              "text": "Customer called to rotate a compromised API webhook signing secret. Agent verified identity, revoked the legacy secret, and confirmed webhook delivery with the new key.",
+              "predictedReason": {
+                "text": "API webhook signing secret rotation",
+                "confidence": 0.97
+              },
+              "predictedResolution": {
+                "text": "Secret rotated and webhook delivery verified",
+                "confidence": 0.95
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-1", "name": "Resolved — First Contact", "confidence": 0.95 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5008/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5008" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5008",
+              "status": "Completed",
+              "mediaType": "email",
+              "communicationId": "comm-5008",
+              "confidence": 0.90,
+              "dateCreated": "2026-12-26T09:24:15Z",
+              "dateModified": "2026-12-26T09:24:15Z",
+              "text": "Customer asked for order fulfillment status from an unverified email address. Agent withheld account details per verification policy and sent a secure verification link.",
+              "predictedReason": {
+                "text": "Order status inquiry pending identity verification",
+                "confidence": 0.91
+              },
+              "predictedResolution": {
+                "text": "Verification link issued before releasing order details",
+                "confidence": 0.89
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-2", "name": "Verification Required", "confidence": 0.90 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/v2/conversations/conv-5010/summaries"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json", "ININ-Correlation-Id": "wm-sum-5010" },
+        "jsonBody": {
+          "sessionSummaries": [
+            {
+              "id": "sum-5010",
+              "status": "Completed",
+              "mediaType": "message",
+              "communicationId": "comm-5010",
+              "confidence": 0.93,
+              "dateCreated": "2026-12-23T16:18:52Z",
+              "dateModified": "2026-12-23T16:18:52Z",
+              "text": "Customer requested migration of hardware MFA token to a new corporate phone. Agent verified primary credentials and escalated token re-enrollment to Tier 2 Security.",
+              "predictedReason": {
+                "text": "MFA hardware token device migration",
+                "confidence": 0.95
+              },
+              "predictedResolution": {
+                "text": "Escalated MFA re-enrollment to Tier 2 Security",
+                "confidence": 0.91
+              },
+              "predictedWrapupCodes": [
+                { "id": "wu-3", "name": "Escalated — Tier 2", "confidence": 0.93 },
+                { "id": "wu-1", "name": "MFA / Authentication", "confidence": 0.84 }
               ]
             }
           ]
@@ -174,17 +433,17 @@
               "confidence": 0.89,
               "dateCreated": "2026-12-25T14:16:20Z",
               "dateModified": "2026-12-25T14:16:20Z",
-              "text": "Customer inquired about recent billing statement charges and requested an itemized copy. Agent verified account status, explained the cycle adjustment, and shared the breakdown.",
+              "text": "Customer contacted support regarding account servicing. Agent verified identity, resolved the inquiry, and confirmed next steps.",
               "predictedReason": {
-                "text": "Billing statement inquiry",
+                "text": "General account servicing inquiry",
                 "confidence": 0.91
               },
               "predictedResolution": {
-                "text": "Statement charges clarified and copy provided",
+                "text": "Inquiry resolved and next steps confirmed",
                 "confidence": 0.88
               },
               "predictedWrapupCodes": [
-                { "id": "wu-2", "name": "Billing Clarification", "confidence": 0.89 }
+                { "id": "wu-1", "name": "Resolved — First Contact", "confidence": 0.89 }
               ]
             }
           ]
