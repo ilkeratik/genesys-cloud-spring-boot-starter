@@ -1,0 +1,15 @@
+# Single-container sandbox profile: starts an in-process WireMock server on loopback
+# using the repository's wiremock/mappings/ stubs and points the starter at it.
+app:
+  sandbox:
+    wiremock-port: ${WIREMOCK_PORT:9090}
+    wiremock-root: ${WIREMOCK_ROOT:/app/wiremock}
+
+genesys:
+  api-base-url: http://127.0.0.1:${app.sandbox.wiremock-port:9090}
+  auth-base-url: http://127.0.0.1:${app.sandbox.wiremock-port:9090}
+  oauth:
+    client-id: sandbox-client-id
+    client-secret: sandbox-client-secret
+  logging:
+    log-bodies: false

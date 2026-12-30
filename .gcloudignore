@@ -1,0 +1,12 @@
+.git/
+.github/
+.gitignore
+.env*
+.firebaserc
+docs/
+target/
+**/target/
+*.log
+.DS_Store
+docker-compose.yml
+README.md

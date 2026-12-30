@@ -17,8 +17,9 @@ RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 COPY --from=build /app/genesys-cloud-sample-app/target/*.jar app.jar
+COPY wiremock /app/wiremock
 
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
-    CMD wget -qO- http://localhost:8080/actuator/health/readiness || exit 1
+    CMD wget -qO- http://localhost:${PORT:-8080}/actuator/health/readiness || exit 1
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
